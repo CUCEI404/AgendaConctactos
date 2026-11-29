@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "contactos": [
+    { "nombre": "Carlos Mendoza", "telefono": "3314567890", "correo": "carlos.mendoza@correo.com", "nacimiento": "1997-03-14" },
+    { "nombre": "Ana Sofía Torres", "telefono": "3329876543", "correo": "ana.torres@correo.com", "nacimiento": "1999-07-22" },
+    { "nombre": "Luis Fernando Ruiz", "telefono": "3331122334", "correo": "luis.ruiz@correo.com", "nacimiento": "1996-11-02" },
+    { "nombre": "María Fernanda López", "telefono": "3315566778", "correo": "maria.lopez@correo.com", "nacimiento": "1998-01-19" },
+    { "nombre": "Jorge Alberto Castro", "telefono": "3324433221", "correo": "jorge.castro@correo.com", "nacimiento": "1995-09-08" },
+    { "nombre": "Valeria Gómez", "telefono": "3318899001", "correo": "valeria.gomez@correo.com", "nacimiento": "2000-05-30" },
+    { "nombre": "Diego Ramírez", "telefono": "3336655443", "correo": "diego.ramirez@correo.com", "nacimiento": "1997-12-11" },
+    { "nombre": "Sofía Morales", "telefono": "3312233445", "correo": "sofia.morales@correo.com", "nacimiento": "1999-04-25" },
+    { "nombre": "Eduardo Herrera", "telefono": "3327788990", "correo": "eduardo.herrera@correo.com", "nacimiento": "1996-08-17" },
+    { "nombre": "Camila Vargas", "telefono": "3339900112", "correo": "camila.vargas@correo.com", "nacimiento": "2001-02-14" }
+  ],
+  "notas": []
+}

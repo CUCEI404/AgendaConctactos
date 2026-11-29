@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda Algorítmica | Equipo 404</title>
 <style>
-:root{--bg:#020617;--panel:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--ind:#818cf8;--indb:#4f46e5;--amber:#d97706;--green:#059669;--red:#ef4444}
+:root{--bg:#020617;--panel:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--ind:#818cf8;--indb:#4f46e5;--amber:#d97706;--green:#059669;--red:#ef4444;--cyan:#06b6d4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",sans-serif;min-height:100vh}
-header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:20px 24px 12px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:20px 24px 12px;border-bottom:1px solid #1e293b;margin-bottom:16px}
 h1{margin:0;font-size:20px;color:var(--ind)}
 header p{margin:2px 0 0;font-size:12px;color:var(--mut)}
 h2{margin:0 0 10px;font-size:15px}
-h3{margin:18px 0 8px;font-size:13px;color:var(--mut)}
+h3{margin:0 0 8px;font-size:13px;color:var(--mut)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav.tabs button{background:var(--panel);border:1px solid #334155;color:var(--mut);font-weight:500;border-radius:8px;padding:9px 14px;font-size:13px}
+nav.tabs button.activo{background:var(--indb);border-color:var(--ind);color:#fff}
 main{display:grid;grid-template-columns:1fr 2fr;gap:20px;padding:0 24px 24px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:1fr}}
 .col{display:flex;flex-direction:column;gap:20px;min-width:0}
@@ -20,30 +23,91 @@ main{display:grid;grid-template-columns:1fr 2fr;gap:20px;padding:0 24px 24px;ali
 input[type=text],input[type=tel],input[type=email],input[type=date]{width:100%;background:var(--card);border:1px solid #334155;color:var(--txt);border-radius:8px;padding:9px 10px;margin-bottom:8px;font-size:14px;color-scheme:dark}
 input:focus{outline:2px solid var(--indb);border-color:transparent}
 .lbl{display:block;font-size:11px;color:var(--mut);margin:2px 0 3px}
-button,label.btn{border:0;border-radius:8px;padding:9px 14px;color:#fff;background:var(--card);cursor:pointer;font-size:13px;display:inline-block}
+button,label.btn{border:0;border-radius:8px;padding:9px 14px;color:#fff;background:var(--card);cursor:pointer;font-size:13px;display:inline-block;transition:filter .15s}
 button:hover,label.btn:hover{filter:brightness(1.2)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .primario{background:var(--indb);flex:1}
 .verde{background:var(--green)}
 .ambar{background:var(--amber)}
 .rojo{background:var(--red)}
+.cian{background:#0891b2}
 .btn-sm{padding:5px 10px;font-size:12px}
 .form-acciones{display:flex;gap:8px}
 #estado{font-size:12px;color:var(--mut);margin:10px 0;min-height:20px}
 #estado.error{color:var(--red)}
 .fila-btn{display:flex;flex-wrap:wrap;gap:6px}
 #archivoInfo{font-size:12px;color:var(--mut);margin-bottom:8px;word-break:break-all}
-.busq{display:flex;gap:8px;margin-bottom:10px}
-.busq input{margin:0;flex:1}
-.resumen-bar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-bottom:10px;padding:8px 12px;background:var(--card);border-radius:8px}
-.lista-contactos{display:flex;flex-direction:column;gap:8px;max-height:68vh;overflow-y:auto;padding-right:2px}
+.busq{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.busq input{margin:0;flex:1;min-width:200px}
+.resumen-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-bottom:10px;padding:8px 12px;background:var(--card);border-radius:8px}
+.lista-contactos{display:flex;flex-direction:column;gap:8px;max-height:64vh;overflow-y:auto;padding-right:2px}
+.letra-sep{font-size:11px;font-weight:700;color:var(--ind);background:#0b1220;border:1px solid #1e293b;border-radius:6px;padding:4px 10px;margin-top:4px;letter-spacing:.06em}
 .item{background:var(--card);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid transparent}
 .item:hover{border-color:#334155}
 .item-info{min-width:0}
 .item-nom{font-weight:600;font-size:14px;color:var(--txt);margin-bottom:3px}
 .item-det{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
-.item-acc{display:flex;gap:6px;flex-shrink:0}
+.item-acc{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+.pag-bar{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px;font-size:12px;color:var(--mut)}
 .vacio{text-align:center;color:var(--mut);font-size:13px;padding:28px 12px;background:#0b1220;border-radius:10px}
 .nota{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+.pill-estado{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.pill-ord{background:rgba(16,185,129,.2);color:#6ee7b7}
+.pill-des{background:rgba(217,119,6,.25);color:#fcd34d}
+
+/* Calendario */
+.cal-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.cal-top b{font-size:13px;text-transform:capitalize;flex:1;text-align:center}
+.cal-top button{padding:4px 10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dow{font-size:10px;color:var(--mut);padding-bottom:2px}
+.dia{position:relative;background:var(--card);border-radius:6px;padding:7px 0 9px;font-size:12px;cursor:pointer;border:1px solid transparent;user-select:none}
+.dia:hover{filter:brightness(1.25)}
+.dia.vacio{background:transparent;cursor:default}
+.dia.hoy{border-color:var(--ind)}
+.dia.sel{background:var(--indb)}
+.pt{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.pt i{width:4px;height:4px;border-radius:50%;display:block}
+.pt .cum{background:#f472b6}
+.pt .not{background:#fbbf24}
+.det-titulo{font-size:12px;font-weight:700;margin:12px 0 6px;text-transform:capitalize}
+.cal-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:6px;padding:6px 8px;margin:4px 0;font-size:12px;word-break:break-word}
+.cal-item button{padding:2px 8px;background:#334155;font-size:11px}
+.cal-item.clic{cursor:pointer}
+.cal-item.clic:hover{filter:brightness(1.2)}
+.nota-item{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.nota-hecha{text-decoration:line-through;opacity:.55}
+.badge-dias{font-size:11px;color:var(--ind);font-weight:600;white-space:nowrap}
+.cal-leyenda{font-size:11px;color:var(--mut);margin-top:6px}
+
+/* Métricas */
+.metricas-wrap{padding:0 24px 32px;display:flex;flex-direction:column;gap:20px}
+.metricas-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.lotes-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid #334155}
+.stat-card small{display:block;font-size:11px;color:var(--mut);margin-bottom:4px}
+.stat-card b{font-size:18px;color:var(--txt)}
+.stat-card span{display:block;font-size:11px;color:var(--ind);margin-top:2px}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:960px){.charts-grid{grid-template-columns:1fr}}
+.chart-box{background:#0b1220;border:1px solid #1e293b;border-radius:10px;padding:14px;position:relative}
+.chart-box canvas{width:100%;height:280px;display:block;cursor:crosshair}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:10px}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tooltip-chart{position:absolute;pointer-events:none;background:#0f172a;border:1px solid #475569;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--txt);box-shadow:0 8px 20px rgba(0,0,0,.5);z-index:10;white-space:nowrap}
+.tabla-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid #1e293b}
+th{color:var(--mut);font-weight:600;background:#0b1220}
+tr:hover td{background:rgba(30,41,59,.45)}
+.badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.b-seq{background:rgba(239,68,68,.18);color:#fca5a5}
+.b-dyv{background:rgba(129,140,248,.2);color:#c7d2fe}
+.b-hash{background:rgba(16,185,129,.2);color:#6ee7b7}
+.equilibrio-box{background:linear-gradient(135deg,#0f172a,#172033);border:1px solid #334155;border-left:4px solid var(--amber);border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.6}
 [hidden]{display:none !important}
 </style>
 </head>
@@ -52,18 +116,24 @@ button:hover,label.btn:hover{filter:brightness(1.2)}
 <header>
   <div>
     <h1>Agenda Algorítmica</h1>
-    <p>Equipo 404 · Indexación ordenada en tiempo real</p>
+    <p>Equipo 404 · Persistencia JSON en tiempo real y análisis experimental</p>
   </div>
+  <nav class="tabs" aria-label="Vistas de la aplicación">
+    <button type="button" id="tabAgenda" class="activo">Agenda de Contactos</button>
+    <button type="button" id="tabMetricas">Métricas y Rendimiento</button>
+  </nav>
 </header>
 
-<main>
-  <!-- COLUMNA IZQUIERDA: FORMULARIO Y ARCHIVO -->
+<!-- ======================================================================= -->
+<!-- VISTA 1: AGENDA PRINCIPAL                                               -->
+<!-- ======================================================================= -->
+<main id="vistaAgenda">
   <div class="col">
     <section class="panel">
       <h2 id="formTitulo">Nuevo contacto</h2>
       <form id="formContacto" autocomplete="off">
         <input type="hidden" id="editTelefonoOriginal" value="">
-        
+
         <label class="lbl" for="nombre">Nombre completo *</label>
         <input type="text" id="nombre" placeholder="Ej. Ana García" required>
 
@@ -85,23 +155,48 @@ button:hover,label.btn:hover{filter:brightness(1.2)}
     </section>
 
     <section class="panel">
-      <h2>Archivo vinculado (contactos.txt)</h2>
-      <div id="archivoInfo">Sin archivo vinculado (modo memoria local).</div>
+      <h2>Archivo vinculado (contactos.json)</h2>
+      <div id="archivoInfo">Sin archivo JSON vinculado (respaldo automático en navegador).</div>
       <div class="fila-btn">
-        <button type="button" class="verde" id="btnAbrirTxt">Abrir contactos.txt</button>
-        <button type="button" id="btnCrearTxt">Crear contactos.txt</button>
-        <label class="btn" for="inputImportar">Importar .txt</label>
-        <input type="file" id="inputImportar" accept=".txt" hidden>
-        <button type="button" id="btnDescargarTxt">Descargar .txt</button>
+        <button type="button" class="verde" id="btnAbrirJson">Abrir contactos.json</button>
+        <button type="button" class="verde" id="btnCrearJson">Crear contactos.json</button>
+        <label class="btn" for="inputImportar">Importar .json</label>
+        <input type="file" id="inputImportar" accept=".json,application/json" hidden>
+        <button type="button" id="btnDescargarJson">Descargar .json</button>
       </div>
-      <p class="nota">Cada alta, edición o eliminación actualiza automáticamente el archivo vinculado si tu navegador soporta edición directa.</p>
+      <p class="nota">Cada alta, edición, eliminación o cambio de orden actualiza automáticamente el archivo <strong>contactos.json</strong> en disco en tiempo real.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Calendario</h2>
+      <div class="cal-top">
+        <button type="button" id="calPrev" aria-label="Mes anterior">‹</button>
+        <b id="calTitulo"></b>
+        <button type="button" id="calHoy" class="btn-sm" title="Ir al día de hoy">Hoy</button>
+        <button type="button" id="calNext" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-leyenda">🟣 cumpleaños &nbsp; 🟡 nota o recordatorio</div>
+      <div id="calDetalle"></div>
+      <div class="busq" style="margin-top:8px">
+        <input type="text" id="inNota" maxlength="120" placeholder="Nota o recordatorio para el día elegido...">
+        <button type="button" id="btnNota" class="verde">+ Nota</button>
+      </div>
+      <h3 style="margin-top:14px">Próximos 30 días</h3>
+      <div id="calProx"></div>
     </section>
   </div>
 
-  <!-- COLUMNA DERECHA: BÚSQUEDA Y DIRECTORIO -->
   <div class="col">
     <section class="panel">
-      <h2>Directorio de contactos</h2>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h2 style="margin:0">Directorio de contactos</h2>
+        <div class="fila-btn">
+          <button type="button" class="ambar btn-sm" id="btnDesordenar">🔀 Desordenar</button>
+          <button type="button" class="cian btn-sm" id="btnOrdenar">📊 Ordenar (Merge Sort)</button>
+        </div>
+      </div>
+
       <div class="busq">
         <input type="text" id="buscador" placeholder="Buscar al instante por nombre o teléfono..." aria-label="Buscar contacto">
         <button type="button" id="btnLimpiarBusq" hidden>Limpiar</button>
@@ -109,55 +204,167 @@ button:hover,label.btn:hover{filter:brightness(1.2)}
 
       <div class="resumen-bar">
         <span id="contadorVisible">0 contactos</span>
-        <span id="modoFiltro">Mostrando todos</span>
+        <span id="badgeEstadoOrden" class="pill-estado pill-ord">Orden alfabético (A–Z)</span>
+        <span id="telemetriaRapida">0 comp. · 0.000 ms</span>
       </div>
 
       <div id="listaRender" class="lista-contactos"></div>
+
+      <div class="pag-bar" id="pagBar" hidden>
+        <button type="button" class="btn-sm" id="pagPrev">‹ Anterior</button>
+        <span id="pagInfo">Página 1 de 1</span>
+        <button type="button" class="btn-sm" id="pagNext">Siguiente ›</button>
+      </div>
     </section>
   </div>
 </main>
 
-<!-- CONTENEDOR PREPARADO PARA LA PÁGINA DE MÉTRICAS (OCULTO EN VISTA PRINCIPAL) -->
-<section id="panelMetricas" data-page="metricas" hidden aria-hidden="true">
-  <div class="lotes">
-    <small>Cargar lotes de prueba:</small>
-    <button type="button" data-lote="1000">1,000 registros</button>
-    <button type="button" data-lote="10000">10,000 registros</button>
-    <button type="button" data-lote="100000">100,000 registros</button>
+<!-- ======================================================================= -->
+<!-- VISTA 2: MÉTRICAS, GRÁFICAS DINÁMICAS Y PUNTO DE EQUILIBRIO             -->
+<!-- ======================================================================= -->
+<section id="vistaMetricas" class="metricas-wrap" hidden>
+  <div class="panel">
+    <div class="metricas-header">
+      <div>
+        <h2>Laboratorio Empírico de Complejidad Algorítmica</h2>
+        <p class="nota" style="margin:0">Experimenta en vivo desordenando y ordenando tus contactos para observar cómo cambian las comparaciones de <strong>Merge Sort O(n log n)</strong>, <strong>Búsqueda Secuencial O(n)</strong> y <strong>Búsqueda Binaria O(log n)</strong>.</p>
+      </div>
+      <div class="lotes-bar">
+        <button type="button" class="ambar" id="btnDesordenarMetricas">🔀 Desordenar Agenda y Medir</button>
+        <button type="button" class="cian" id="btnOrdenarMetricas">📊 Ordenar con Merge Sort y Medir</button>
+        <button type="button" class="primario" id="btnEjecutarBenchmark">Benchmark Lotes (100 – 100,000)</button>
+        <button type="button" data-cargar-agenda="500">Cargar 500 a Agenda</button>
+        <button type="button" data-cargar-agenda="5000">Cargar 5,000 a Agenda</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="margin-top:14px">
+      <div class="stat-card">
+        <small>Registros en Agenda (JSON)</small>
+        <b id="statTotal">0</b>
+        <span id="statEstadoVista">Ordenados A–Z</span>
+      </div>
+      <div class="stat-card">
+        <small>Última Búsqueda en Agenda</small>
+        <b id="statTiempoBusq">0.000 ms</b>
+        <span id="statComp">0 comparaciones</span>
+      </div>
+      <div class="stat-card">
+        <small>Último Merge Sort (Agenda)</small>
+        <b id="statTiempoOrden">0.00 ms</b>
+        <span id="statCompOrden">0 comparaciones</span>
+      </div>
+      <div class="stat-card">
+        <small>Índice de Desorden Actual</small>
+        <b id="statDesordenPct">0%</b>
+        <span id="statInversiones">0 pares invertidos</span>
+      </div>
+    </div>
   </div>
-  <div class="stats">
-    <div class="stat"><small>Total registros</small><b id="statTotal">0</b></div>
-    <div class="stat"><small>Comparaciones</small><b id="statComp">0</b></div>
-    <div class="stat"><small>Tiempo búsqueda</small><b id="statTiempoBusq">0.00 ms</b></div>
-    <div class="stat"><small>Tiempo ordenamiento</small><b id="statTiempoOrden">0.00 ms</b></div>
+
+  <!-- GRÁFICA EN VIVO DE LOS CONTACTOS INSERTADOS -->
+  <div class="panel">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h3 style="margin:0;color:var(--txt)">1. Gráfica Dinámica en Vivo: Impacto de Cada Desordenamiento en tus Contactos Actuales (Historial de Ejecuciones)</h3>
+      <button type="button" class="btn-sm" id="btnLimpiarHistorial">Limpiar historial de gráfica</button>
+    </div>
+    <p class="nota" style="margin:0 0 10px">Cada vez que pulsas <strong>Desordenar</strong> y luego <strong>Ordenar</strong> (o agregas contactos), se registra una nueva barra en la gráfica mostrando las comparaciones exactas realizadas por Merge Sort frente al peor caso Secuencial sobre tu arreglo real.</p>
+    <div class="chart-box" id="boxChartVivo">
+      <canvas id="canvasVivo"></canvas>
+      <div class="tooltip-chart" id="tipVivo" hidden></div>
+    </div>
+    <div class="leyenda">
+      <span><i class="dot" style="background:#ef4444"></i>Búsqueda Secuencial (Peor Caso n)</span>
+      <span><i class="dot" style="background:#818cf8"></i>Comparaciones Merge Sort (O(n log n))</span>
+      <span><i class="dot" style="background:#f59e0b"></i>Inversiones (Pares desordenados)</span>
+      <span><i class="dot" style="background:#10b981"></i>Búsqueda Binaria (O(log n))</span>
+    </div>
+  </div>
+
+  <!-- GRÁFICAS DE ESCALABILIDAD -->
+  <div class="charts-grid">
+    <div class="panel">
+      <h3>2. Escalabilidad de Comparaciones por Consulta (Escala Logarítmica)</h3>
+      <div class="chart-box" id="boxChartComp">
+        <canvas id="canvasComparaciones"></canvas>
+        <div class="tooltip-chart" id="tipComp" hidden></div>
+      </div>
+      <div class="leyenda">
+        <span><i class="dot" style="background:#ef4444"></i>Búsqueda Secuencial O(n)</span>
+        <span><i class="dot" style="background:#818cf8"></i>Búsqueda Binaria O(log n)</span>
+        <span><i class="dot" style="background:#10b981"></i>Indexación Hash O(1)</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>3. Punto de Equilibrio: Costo Acumulado vs. Número de Búsquedas (n = 100,000)</h3>
+      <div class="chart-box" id="boxChartEq">
+        <canvas id="canvasEquilibrio"></canvas>
+        <div class="tooltip-chart" id="tipEq" hidden></div>
+      </div>
+      <div class="leyenda">
+        <span><i class="dot" style="background:#ef4444"></i>k × Búsqueda Secuencial (sin ordenar)</span>
+        <span><i class="dot" style="background:#818cf8"></i>Merge Sort + k × Búsqueda Binaria</span>
+        <span><i class="dot" style="background:#f59e0b"></i>Punto de Equilibrio (k*)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="equilibrio-box" id="textoEquilibrio">
+    Analizando métricas de rendimiento...
+  </div>
+
+  <div class="panel">
+    <h2>Tabla Comparativa de Resultados Empíricos</h2>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tamaño del Lote (n)</th>
+            <th><span class="badge b-seq">Secuencial O(n)</span><br><small>Tiempo / Comparaciones</small></th>
+            <th><span class="badge b-dyv">Merge Sort O(n log n)</span><br><small>Preprocesamiento / Comp.</small></th>
+            <th><span class="badge b-dyv">Búsqueda Binaria O(log n)</span><br><small>Tiempo / Comparaciones</small></th>
+            <th><span class="badge b-hash">Indexación Hash O(1)</span><br><small>Construcción / Consulta</small></th>
+            <th>Punto de Equilibrio (k*)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyResultados"></tbody>
+      </table>
+    </div>
   </div>
 </section>
 
 <script>
 // ============================================================================
-// ESTADO GLOBAL OPTIMIZADO (SIEMPRE ACTIVO EN SEGUNDO PLANO)
+// ESTADO GLOBAL EN TIEMPO REAL
 // ============================================================================
 const S = {
-  lista: [],              // Arreglo base de contactos
-  orden: [],              // Arreglo ordenado alfabéticamente por clave normalizada
-  telefonos: new Set(),   // Set O(1) para unicidad de teléfonos
-  cumpleanos: new Map(),  // Map O(1) clave 'MM-DD' -> Array de contactos
-  notas: [],              // Conserva líneas #NOTA|fecha|texto del .txt vinculado
-  fileHandle: null        // Manejador de File System Access API
+  lista: [],          // Arreglo en el orden actual (puede estar desordenado u ordenado)
+  orden: [],          // Arreglo siempre ordenado A-Z para Búsqueda Binaria O(log n)
+  estaDesordenado: false,
+  telefonos: new Set(),
+  cumpleanos: new Map(),
+  notas: [],
+  fileHandle: null,
+  paginaActual: 0
 };
 
-// Telemetría expuesta para la vista/página de métricas
 window.MetricasAgenda = {
   ultimaBusquedaMs: 0,
   comparacionesBusqueda: 0,
   ultimoOrdenamientoMs: 0,
-  comparacionesOrdenamiento: 0
+  comparacionesOrdenamiento: 0,
+  inversionesActuales: 0,
+  porcentajeDesorden: 0,
+  historialEjecuciones: [], // Guarda cada experimento de desorden/orden para graficar en vivo
+  resultadosBenchmark: []
 };
 
 const MAX_NODOS_DOM = 100;
+const STORAGE_KEY = "agenda_algoritmica_404_json_v2";
 
 // ============================================================================
-// UTILIDADES DE NORMALIZACIÓN Y ESTRUCTURAS
+// UTILIDADES Y ALGORITMOS CORE
 // ============================================================================
 function normalizarTexto(str) {
   return (str || "")
@@ -173,32 +380,44 @@ function limpiarDigitos(tel) {
 
 function claveCumple(fechaISO) {
   if (!fechaISO || fechaISO.length < 10) return null;
-  return fechaISO.slice(5, 10); // "MM-DD"
+  return fechaISO.slice(5, 10);
 }
 
-// Merge Sort O(n log n) para reconstrucciones masivas (importación / lotes)
+async function copiarDato(texto, etiqueta, boton) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    const prev = boton.textContent;
+    boton.textContent = "✓ Copiado";
+    mostrarEstado(`${etiqueta} copiado: ${texto}`);
+    setTimeout(() => { boton.textContent = prev; }, 1400);
+  } catch {
+    mostrarEstado("No se pudo copiar al portapapeles.", true);
+  }
+}
+
+// Merge Sort O(n log n) con conteo exacto de comparaciones
 function mergeSort(arr, stats = { comp: 0 }) {
   if (arr.length <= 1) return arr.slice();
   const mid = Math.floor(arr.length / 2);
   const izq = mergeSort(arr.slice(0, mid), stats);
   const der = mergeSort(arr.slice(mid), stats);
-  const res = [];
-  let i = 0, j = 0;
+  const res = new Array(arr.length);
+  let i = 0, j = 0, k = 0;
 
   while (i < izq.length && j < der.length) {
     stats.comp++;
     if (izq[i]._clave <= der[j]._clave) {
-      res.push(izq[i++]);
+      res[k++] = izq[i++];
     } else {
-      res.push(der[j++]);
+      res[k++] = der[j++];
     }
   }
-  while (i < izq.length) res.push(izq[i++]);
-  while (j < der.length) res.push(der[j++]);
+  while (i < izq.length) res[k++] = izq[i++];
+  while (j < der.length) res[k++] = der[j++];
   return res;
 }
 
-// Lower Bound (Cota inferior) O(log n) sobre S.orden
+// Búsqueda Binaria Lower Bound O(log n)
 function lowerBound(arrOrdenado, prefijoNorm, stats = { comp: 0 }) {
   let lo = 0;
   let hi = arrOrdenado.length;
@@ -214,13 +433,49 @@ function lowerBound(arrOrdenado, prefijoNorm, stats = { comp: 0 }) {
   return lo;
 }
 
-// Inserción ordenada O(log n) en S.orden
+// Algoritmo de Fisher-Yates O(n) para desordenar aleatoriamente
+function fisherYatesShuffle(arr) {
+  const copia = arr.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+// Calcula el número de pares invertidos (grado exacto de desorden)
+function calcularInversiones(arr) {
+  const n = arr.length;
+  if (n <= 1) return { inv: 0, pct: 0 };
+  // Para arreglos muy grandes muestreamos para no bloquear UI
+  if (n > 3000) {
+    let invMuestra = 0;
+    const muestras = 15000;
+    for (let m = 0; m < muestras; m++) {
+      const i = Math.floor(Math.random() * (n - 1));
+      const j = i + 1 + Math.floor(Math.random() * (n - 1 - i));
+      if (arr[i]._clave > arr[j]._clave) invMuestra++;
+    }
+    const maxInv = (n * (n - 1)) / 2;
+    const pct = Math.round((invMuestra / muestras) * 100);
+    return { inv: Math.round((pct / 100) * maxInv), pct };
+  }
+  let inv = 0;
+  for (let i = 0; i < n - 1; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (arr[i]._clave > arr[j]._clave) inv++;
+    }
+  }
+  const maxInv = (n * (n - 1)) / 2;
+  const pct = maxInv > 0 ? Math.round((inv / maxInv) * 100) : 0;
+  return { inv, pct };
+}
+
 function insertarOrdenado(contacto) {
   const idx = lowerBound(S.orden, contacto._clave);
   S.orden.splice(idx, 0, contacto);
 }
 
-// Eliminación sincronizada en S.orden
 function eliminarDeOrden(telefonoLimpio, claveAnterior) {
   let idx = lowerBound(S.orden, claveAnterior);
   while (idx < S.orden.length && S.orden[idx]._clave === claveAnterior) {
@@ -230,12 +485,10 @@ function eliminarDeOrden(telefonoLimpio, claveAnterior) {
     }
     idx++;
   }
-  // Respaldo por seguridad si cambió la clave
   const fallback = S.orden.findIndex(c => c.telefono === telefonoLimpio);
   if (fallback !== -1) S.orden.splice(fallback, 1);
 }
 
-// Gestión del Map de cumpleaños O(1)
 function agregarCumpleMap(contacto) {
   const clave = claveCumple(contacto.nacimiento);
   if (!clave) return;
@@ -247,15 +500,95 @@ function quitarCumpleMap(telefonoLimpio, fechaAnterior) {
   const clave = claveCumple(fechaAnterior);
   if (!clave || !S.cumpleanos.has(clave)) return;
   const listaDia = S.cumpleanos.get(clave).filter(c => c.telefono !== telefonoLimpio);
-  if (listaDia.length === 0) {
-    S.cumpleanos.delete(clave);
-  } else {
-    S.cumpleanos.set(clave, listaDia);
-  }
+  if (listaDia.length === 0) S.cumpleanos.delete(clave);
+  else S.cumpleanos.set(clave, listaDia);
 }
 
 // ============================================================================
-// OPERACIONES CRUD SINCRONIZADAS (S.lista, S.orden, Set, Map, contactos.txt)
+// ACCIONES DE DESORDENAR Y ORDENAR EN TIEMPO REAL + REGISTRO PARA GRÁFICA
+// ============================================================================
+async function desordenarContactos() {
+  if (S.lista.length < 2) {
+    mostrarEstado("Agrega al menos 2 contactos para poder desordenarlos.", true);
+    return;
+  }
+
+  S.lista = fisherYatesShuffle(S.lista);
+  S.estaDesordenado = true;
+  S.paginaActual = 0;
+
+  const { inv, pct } = calcularInversiones(S.lista);
+  window.MetricasAgenda.inversionesActuales = inv;
+  window.MetricasAgenda.porcentajeDesorden = pct;
+
+  // Medimos cuánto costaría ordenar este desorden específico con Merge Sort (sin mutar aún S.lista)
+  const statsPrueba = { comp: 0 };
+  const t0 = performance.now();
+  mergeSort(S.lista, statsPrueba);
+  const msPrueba = +(performance.now() - t0).toFixed(4);
+
+  window.MetricasAgenda.ultimoOrdenamientoMs = msPrueba;
+  window.MetricasAgenda.comparacionesOrdenamiento = statsPrueba.comp;
+
+  registrarPuntoHistorial("Desordenado", S.lista.length, statsPrueba.comp, inv, msPrueba);
+
+  await sincronizarArchivoVinculado();
+  actualizarTelemetriaDOM();
+  ejecutarBusquedaInstantanea();
+  if (!vistaMetricas.hidden) dibujarGraficaEnVivo();
+  mostrarEstado(`Contactos desordenados (${pct}% de desorden, ${inv} inversiones). Listo para medir ordenamiento.`);
+}
+
+async function ordenarContactosConMergeSort() {
+  if (S.lista.length === 0) {
+    mostrarEstado("No hay contactos para ordenar.", true);
+    return;
+  }
+
+  const { inv } = calcularInversiones(S.lista);
+  const stats = { comp: 0 };
+  const t0 = performance.now();
+  const ordenado = mergeSort(S.lista, stats);
+  const ms = +(performance.now() - t0).toFixed(4);
+
+  S.lista = ordenado;
+  S.orden = ordenado.slice();
+  S.estaDesordenado = false;
+  S.paginaActual = 0;
+
+  window.MetricasAgenda.ultimoOrdenamientoMs = ms;
+  window.MetricasAgenda.comparacionesOrdenamiento = stats.comp;
+  window.MetricasAgenda.inversionesActuales = 0;
+  window.MetricasAgenda.porcentajeDesorden = 0;
+
+  registrarPuntoHistorial("Ordenado (Merge Sort)", S.lista.length, stats.comp, inv, ms);
+
+  await sincronizarArchivoVinculado();
+  actualizarTelemetriaDOM();
+  ejecutarBusquedaInstantanea();
+  if (!vistaMetricas.hidden) dibujarGraficaEnVivo();
+  mostrarEstado(`Ordenado con Merge Sort en ${ms.toFixed(3)} ms (${stats.comp} comparaciones).`);
+}
+
+function registrarPuntoHistorial(accion, n, compMergeSort, inversiones, tiempoMs) {
+  const hist = window.MetricasAgenda.historialEjecuciones;
+  const binComp = n > 0 ? Math.max(1, Math.ceil(Math.log2(n))) : 0;
+  hist.push({
+    id: hist.length + 1,
+    etiqueta: `#${hist.length + 1} (${accion.split(" ")[0]})`,
+    accion,
+    n,
+    compSeq: n,
+    compMerge: compMergeSort,
+    inversiones,
+    compBin: binComp,
+    tiempoMs
+  });
+  if (hist.length > 14) hist.shift();
+}
+
+// ============================================================================
+// CRUD SINCRONIZADO EN TIEMPO REAL CON contactos.json
 // ============================================================================
 async function guardarContacto(datos, telefonoOriginal = "") {
   const nombre = datos.nombre.trim();
@@ -268,7 +601,6 @@ async function guardarContacto(datos, telefonoOriginal = "") {
 
   const esEdicion = Boolean(telefonoOriginal);
 
-  // Validar duplicados en O(1) con Set
   if (!esEdicion && S.telefonos.has(tel)) {
     throw new Error(`El teléfono ${tel} ya está registrado.`);
   }
@@ -289,34 +621,33 @@ async function guardarContacto(datos, telefonoOriginal = "") {
     if (idxLista === -1) throw new Error("No se encontró el contacto original para editar.");
     const anterior = S.lista[idxLista];
 
-    // 1. Actualizar S.lista
     S.lista[idxLista] = nuevoObj;
-
-    // 2. Actualizar S.orden
     eliminarDeOrden(anterior.telefono, anterior._clave);
     insertarOrdenado(nuevoObj);
 
-    // 3. Actualizar Set de teléfonos
     if (anterior.telefono !== tel) {
       S.telefonos.delete(anterior.telefono);
       S.telefonos.add(tel);
     }
 
-    // 4. Actualizar Map de cumpleaños
     quitarCumpleMap(anterior.telefono, anterior.nacimiento);
     agregarCumpleMap(nuevoObj);
   } else {
-    // Alta nueva sincronizada
     S.lista.push(nuevoObj);
     insertarOrdenado(nuevoObj);
     S.telefonos.add(tel);
     agregarCumpleMap(nuevoObj);
+    // Si la lista estaba ordenada y el nuevo queda al final fuera de orden, marcamos estado real
+    const { inv, pct } = calcularInversiones(S.lista);
+    S.estaDesordenado = inv > 0;
+    window.MetricasAgenda.inversionesActuales = inv;
+    window.MetricasAgenda.porcentajeDesorden = pct;
   }
 
-  // 5. Sincronizar archivo contactos.txt vinculado
   await sincronizarArchivoVinculado();
   actualizarTelemetriaDOM();
   ejecutarBusquedaInstantanea();
+  pintarCalendario();
 }
 
 async function eliminarContacto(telefonoLimpio) {
@@ -324,73 +655,92 @@ async function eliminarContacto(telefonoLimpio) {
   if (idxLista === -1) return;
 
   const contacto = S.lista[idxLista];
-
-  // 1. Quitar de S.lista
   S.lista.splice(idxLista, 1);
-
-  // 2. Quitar de S.orden
   eliminarDeOrden(contacto.telefono, contacto._clave);
-
-  // 3. Quitar del Set de teléfonos
   S.telefonos.delete(contacto.telefono);
-
-  // 4. Quitar del Map de cumpleaños
   quitarCumpleMap(contacto.telefono, contacto.nacimiento);
 
-  // Si se estaba editando este mismo contacto, resetear formulario
   if (document.getElementById("editTelefonoOriginal").value === telefonoLimpio) {
     cancelarEdicion();
   }
 
-  // 5. Sincronizar archivo contactos.txt vinculado
+  const { inv, pct } = calcularInversiones(S.lista);
+  S.estaDesordenado = inv > 0;
+  window.MetricasAgenda.inversionesActuales = inv;
+  window.MetricasAgenda.porcentajeDesorden = pct;
+
   await sincronizarArchivoVinculado();
   actualizarTelemetriaDOM();
   ejecutarBusquedaInstantanea();
-  mostrarEstado(`Contacto "${contacto.nombre}" eliminado.`);
+  pintarCalendario();
+  mostrarEstado(`Contacto "${contacto.nombre}" eliminado de contactos.json.`);
 }
 
 // ============================================================================
-// BÚSQUEDA INSTANTÁNEA (BINARIA PARA NOMBRES / DÍGITOS PARA TELÉFONOS)
+// BÚSQUEDA Y RENDERIZADO DEL DIRECTORIO
 // ============================================================================
 function ejecutarBusquedaInstantanea() {
   const raw = document.getElementById("buscador").value;
   const query = raw.trim();
   const btnLimpiar = document.getElementById("btnLimpiarBusq");
-  const modoFiltro = document.getElementById("modoFiltro");
+  const badgeOrden = document.getElementById("badgeEstadoOrden");
 
   btnLimpiar.hidden = query.length === 0;
 
   const t0 = performance.now();
   const stats = { comp: 0 };
   let resultados = [];
+  let agruparPorLetra = !S.estaDesordenado;
 
   if (!query) {
-    resultados = S.orden;
-    modoFiltro.textContent = "Orden alfabético (A–Z)";
+    resultados = S.estaDesordenado ? S.lista : S.orden;
+    if (S.estaDesordenado) {
+      badgeOrden.textContent = `Desordenado (${window.MetricasAgenda.porcentajeDesorden}% desorden)`;
+      badgeOrden.className = "pill-estado pill-des";
+    } else {
+      badgeOrden.textContent = "Orden alfabético (A–Z)";
+      badgeOrden.className = "pill-estado pill-ord";
+    }
   } else if (/^\d[\d\s\-()]*$/.test(query)) {
-    // Filtrado rápido por dígitos para teléfonos
+    agruparPorLetra = false;
     const digitosBuscados = limpiarDigitos(query);
-    for (let i = 0; i < S.orden.length; i++) {
+    const fuente = S.estaDesordenado ? S.lista : S.orden;
+    for (let i = 0; i < fuente.length; i++) {
       stats.comp++;
-      if (S.orden[i].telefono.includes(digitosBuscados)) {
-        resultados.push(S.orden[i]);
+      if (fuente[i].telefono.includes(digitosBuscados)) {
+        resultados.push(fuente[i]);
       }
     }
-    modoFiltro.textContent = `Filtro por teléfono ("${digitosBuscados}")`;
+    badgeOrden.textContent = `Filtro por teléfono ("${digitosBuscados}")`;
   } else {
-    // Búsqueda Binaria (Lower Bound) O(log n) por prefijo de nombre
     const prefijo = normalizarTexto(query);
-    let idx = lowerBound(S.orden, prefijo, stats);
-    while (idx < S.orden.length) {
-      stats.comp++;
-      if (S.orden[idx]._clave.startsWith(prefijo)) {
-        resultados.push(S.orden[idx]);
-        idx++;
-      } else {
-        break;
+    if (S.estaDesordenado) {
+      // Si el usuario eligió desordenar, mostramos el costo real de Búsqueda Secuencial O(n)
+      agruparPorLetra = false;
+      for (let i = 0; i < S.lista.length; i++) {
+        stats.comp++;
+        if (S.lista[i]._clave.startsWith(prefijo)) {
+          resultados.push(S.lista[i]);
+        }
       }
+      badgeOrden.textContent = `Búsqueda Secuencial O(n) ("${query}")`;
+      badgeOrden.className = "pill-estado pill-des";
+    } else {
+      // Si está ordenado, usamos Búsqueda Binaria Lower Bound O(log n)
+      agruparPorLetra = true;
+      let idx = lowerBound(S.orden, prefijo, stats);
+      while (idx < S.orden.length) {
+        stats.comp++;
+        if (S.orden[idx]._clave.startsWith(prefijo)) {
+          resultados.push(S.orden[idx]);
+          idx++;
+        } else {
+          break;
+        }
+      }
+      badgeOrden.textContent = `Búsqueda Binaria O(log n) ("${query}")`;
+      badgeOrden.className = "pill-estado pill-ord";
     }
-    modoFiltro.textContent = `Búsqueda binaria por nombre ("${query}")`;
   }
 
   const t1 = performance.now();
@@ -398,22 +748,35 @@ function ejecutarBusquedaInstantanea() {
   window.MetricasAgenda.comparacionesBusqueda = stats.comp;
 
   actualizarTelemetriaDOM();
-  renderizarLista(resultados);
+  renderizarLista(resultados, agruparPorLetra);
 }
 
-// ============================================================================
-// RENDERIZADO DEL DIRECTORIO (CON BOTONES EDITAR Y ELIMINAR)
-// ============================================================================
-function renderizarLista(lista) {
+function renderizarLista(lista, agruparPorLetra = true) {
   const contenedor = document.getElementById("listaRender");
   const contador = document.getElementById("contadorVisible");
+  const pagBar = document.getElementById("pagBar");
 
   const total = lista.length;
-  const visibles = lista.slice(0, MAX_NODOS_DOM);
+  const totalPaginas = Math.max(1, Math.ceil(total / MAX_NODOS_DOM));
+  if (S.paginaActual >= totalPaginas) S.paginaActual = totalPaginas - 1;
+  if (S.paginaActual < 0) S.paginaActual = 0;
+
+  const inicio = S.paginaActual * MAX_NODOS_DOM;
+  const visibles = lista.slice(inicio, inicio + MAX_NODOS_DOM);
 
   contador.textContent = total === 1
-    ? "1 contacto encontrado"
-    : `${total.toLocaleString("es-MX")} contactos${total > MAX_NODOS_DOM ? ` (mostrando primeros ${MAX_NODOS_DOM})` : ""}`;
+    ? "1 contacto"
+    : `${total.toLocaleString("es-MX")} contactos`;
+
+  if (total > MAX_NODOS_DOM) {
+    pagBar.hidden = false;
+    document.getElementById("pagInfo").textContent =
+      `Página ${(S.paginaActual + 1).toLocaleString("es-MX")} de ${totalPaginas.toLocaleString("es-MX")}`;
+    document.getElementById("pagPrev").disabled = S.paginaActual === 0;
+    document.getElementById("pagNext").disabled = S.paginaActual >= totalPaginas - 1;
+  } else {
+    pagBar.hidden = true;
+  }
 
   if (total === 0) {
     contenedor.innerHTML = `<div class="vacio">No hay contactos que coincidan con la búsqueda.</div>`;
@@ -421,7 +784,21 @@ function renderizarLista(lista) {
   }
 
   const frag = document.createDocumentFragment();
+  let letraActual = "";
+
   for (const c of visibles) {
+    if (agruparPorLetra) {
+      const inicial = (c._clave[0] || "#").toUpperCase();
+      const letra = /[A-Z]/.test(inicial) ? inicial : "#";
+      if (letra !== letraActual) {
+        letraActual = letra;
+        const sep = document.createElement("div");
+        sep.className = "letra-sep";
+        sep.textContent = letraActual;
+        frag.appendChild(sep);
+      }
+    }
+
     const card = document.createElement("div");
     card.className = "item";
 
@@ -445,6 +822,22 @@ function renderizarLista(lista) {
     const acc = document.createElement("div");
     acc.className = "item-acc";
 
+    const btnCopiarTel = document.createElement("button");
+    btnCopiarTel.type = "button";
+    btnCopiarTel.className = "btn-sm";
+    btnCopiarTel.textContent = "Copiar tel";
+    btnCopiarTel.addEventListener("click", () => copiarDato(c.telefono, "Teléfono", btnCopiarTel));
+    acc.appendChild(btnCopiarTel);
+
+    if (c.correo) {
+      const btnCopiarCor = document.createElement("button");
+      btnCopiarCor.type = "button";
+      btnCopiarCor.className = "btn-sm";
+      btnCopiarCor.textContent = "Copiar correo";
+      btnCopiarCor.addEventListener("click", () => copiarDato(c.correo, "Correo", btnCopiarCor));
+      acc.appendChild(btnCopiarCor);
+    }
+
     const btnEdit = document.createElement("button");
     btnEdit.type = "button";
     btnEdit.className = "btn-sm ambar";
@@ -456,9 +849,18 @@ function renderizarLista(lista) {
     btnDel.className = "btn-sm rojo";
     btnDel.textContent = "Eliminar";
     btnDel.addEventListener("click", () => {
-      if (confirm(`¿Eliminar a ${c.nombre} (${c.telefono})?`)) {
+      if (btnDel.dataset.confirmando === "1") {
         eliminarContacto(c.telefono);
+        return;
       }
+      btnDel.dataset.confirmando = "1";
+      btnDel.textContent = "¿Confirmar?";
+      setTimeout(() => {
+        if (btnDel.isConnected) {
+          btnDel.dataset.confirmando = "0";
+          btnDel.textContent = "Eliminar";
+        }
+      }, 3000);
     });
 
     acc.append(btnEdit, btnDel);
@@ -472,13 +874,14 @@ function renderizarLista(lista) {
 
 function escapeHTML(str) {
   return str.replace(/[&<>"']/g, m => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    "&": "\x26amp;",
+    "<": "\x26lt;",
+    ">": "\x26gt;",
+    '"': "\x26quot;",
+    "'": "\x26#39;"
   }[m]));
 }
 
-// ============================================================================
-// EDICIÓN EN FORMULARIO
-// ============================================================================
 function iniciarEdicion(contacto) {
   document.getElementById("formTitulo").textContent = "Editar contacto";
   document.getElementById("editTelefonoOriginal").value = contacto.telefono;
@@ -501,38 +904,293 @@ function cancelarEdicion() {
 }
 
 // ============================================================================
-// PERSISTENCIA EN ARCHIVO PLANO (contactos.txt)
+// CALENDARIO, CUMPLEAÑOS O(1) Y NOTAS
 // ============================================================================
-function serializarContenidoTxt() {
-  const lineasContactos = S.orden.map(c =>
-    [c.nombre, c.telefono, c.correo || "", c.nacimiento || ""].join("|")
-  );
-  return [...lineasContactos, ...S.notas].join("\n") + (lineasContactos.length || S.notas.length ? "\n" : "");
+const pad2 = n => String(n).padStart(2, "0");
+const isoFecha = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+const ES_FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const esBisiesto = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const hoyISO = () => { const t = new Date(); return isoFecha(t.getFullYear(), t.getMonth(), t.getDate()); };
+const fechaCorta = f => f.split("-").reverse().join("/");
+
+const hoyCal = new Date();
+const CAL = { anio: hoyCal.getFullYear(), mes: hoyCal.getMonth(), sel: hoyISO() };
+
+function cumplesDelDia(y, m, d) {
+  let r = S.cumpleanos.get(`${pad2(m + 1)}-${pad2(d)}`) || [];
+  if (m === 1 && d === 28 && !esBisiesto(y)) {
+    r = r.concat(S.cumpleanos.get("02-29") || []);
+  }
+  return r;
 }
 
-function cargarDesdeTexto(contenido) {
-  const lineas = contenido.split(/\r?\n/);
+function mapaNotasPorFecha() {
+  const mp = new Map();
+  for (const n of S.notas) {
+    if (!mp.has(n.fecha)) mp.set(n.fecha, []);
+    mp.get(n.fecha).push(n);
+  }
+  return mp;
+}
+
+function textoContadorDias(dias) {
+  if (dias === 0) return "Hoy";
+  if (dias === 1) return "En 1 día";
+  return `En ${dias} días`;
+}
+
+function pintarCalendario() {
+  const grid = document.getElementById("calGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+
+  ["D", "L", "M", "M", "J", "V", "S"].forEach(letra => {
+    const d = document.createElement("div");
+    d.className = "dow";
+    d.textContent = letra;
+    grid.appendChild(d);
+  });
+
+  document.getElementById("calTitulo").textContent =
+    new Date(CAL.anio, CAL.mes, 1).toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+
+  const primerDia = new Date(CAL.anio, CAL.mes, 1).getDay();
+  const totalDias = new Date(CAL.anio, CAL.mes + 1, 0).getDate();
+  const hoy = hoyISO();
+  const notasMap = mapaNotasPorFecha();
+
+  for (let i = 0; i < primerDia; i++) {
+    const v = document.createElement("div");
+    v.className = "dia vacio";
+    grid.appendChild(v);
+  }
+
+  for (let d = 1; d <= totalDias; d++) {
+    const f = isoFecha(CAL.anio, CAL.mes, d);
+    const el = document.createElement("div");
+    el.className = "dia" + (f === hoy ? " hoy" : "") + (f === CAL.sel ? " sel" : "");
+    el.textContent = d;
+
+    const hayCumple = cumplesDelDia(CAL.anio, CAL.mes, d).length > 0;
+    const hayNota = notasMap.has(f);
+    if (hayCumple || hayNota) {
+      const pt = document.createElement("div");
+      pt.className = "pt";
+      if (hayCumple) { const i = document.createElement("i"); i.className = "cum"; pt.appendChild(i); }
+      if (hayNota) { const i = document.createElement("i"); i.className = "not"; pt.appendChild(i); }
+      el.appendChild(pt);
+    }
+
+    el.addEventListener("click", () => { CAL.sel = f; pintarCalendario(); });
+    grid.appendChild(el);
+  }
+
+  pintarDetalleDia(notasMap);
+  pintarProximosEventos(notasMap);
+}
+
+function pintarDetalleDia(notasMap) {
+  const box = document.getElementById("calDetalle");
+  box.replaceChildren();
+
+  const [y, m, d] = CAL.sel.split("-").map(Number);
+  const titulo = document.createElement("div");
+  titulo.className = "det-titulo";
+  titulo.textContent = new Date(y, m - 1, d).toLocaleDateString("es-MX", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+  box.appendChild(titulo);
+
+  const cumples = cumplesDelDia(y, m - 1, d);
+  const notas = notasMap.get(CAL.sel) || [];
+
+  cumples.slice(0, 5).forEach(c => {
+    const edad = y - Number(c.nacimiento.slice(0, 4));
+    const it = document.createElement("div");
+    it.className = "cal-item";
+    it.textContent = `🎂 ${c.nombre} cumple ${edad} año${edad === 1 ? "" : "s"}`;
+    box.appendChild(it);
+  });
+
+  notas.forEach(n => {
+    const it = document.createElement("div");
+    it.className = "cal-item";
+
+    const cont = document.createElement("div");
+    cont.className = "nota-item";
+
+    const btnCheck = document.createElement("button");
+    btnCheck.type = "button";
+    btnCheck.textContent = n.hecha ? "✓" : "○";
+    btnCheck.addEventListener("click", () => toggleNota(n));
+
+    const spanTxt = document.createElement("span");
+    spanTxt.className = n.hecha ? "nota-hecha" : "";
+    spanTxt.textContent = (n.hecha ? "☑️ " : "📝 ") + n.texto;
+    cont.append(btnCheck, spanTxt);
+
+    const btnDel = document.createElement("button");
+    btnDel.type = "button";
+    btnDel.textContent = "✕";
+    btnDel.addEventListener("click", () => borrarNota(n));
+
+    it.append(cont, btnDel);
+    box.appendChild(it);
+  });
+
+  if (!cumples.length && !notas.length) {
+    const p = document.createElement("div");
+    p.className = "nota";
+    p.textContent = "Sin eventos este día.";
+    box.appendChild(p);
+  }
+}
+
+function pintarProximosEventos(notasMap) {
+  const box = document.getElementById("calProx");
+  box.replaceChildren();
+
+  const base = new Date();
+  let lineas = 0;
+  let total = 0;
+
+  for (let i = 0; i < 30; i++) {
+    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    const y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
+    const f = isoFecha(y, m, d);
+    const items = [];
+
+    const cumples = cumplesDelDia(y, m, d);
+    cumples.slice(0, 3).forEach(c => {
+      const edad = y - Number(c.nacimiento.slice(0, 4));
+      items.push({ txt: `🎂 ${c.nombre} cumple ${edad} año${edad === 1 ? "" : "s"}`, badge: textoContadorDias(i), hecha: false });
+    });
+
+    (notasMap.get(f) || []).forEach(n => {
+      items.push({
+        txt: (n.hecha ? "☑️ " : "📝 ") + n.texto,
+        badge: n.hecha ? "Completada" : textoContadorDias(i),
+        hecha: n.hecha
+      });
+    });
+
+    for (const ev of items) {
+      total++;
+      if (lineas >= 15) continue;
+      lineas++;
+
+      const it = document.createElement("div");
+      it.className = "cal-item clic";
+      const etiqueta = i === 0 ? "Hoy" : i === 1 ? "Mañana" : dt.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" });
+
+      const izq = document.createElement("span");
+      if (ev.hecha) izq.className = "nota-hecha";
+      izq.textContent = `${etiqueta}: ${ev.txt}`;
+
+      const der = document.createElement("span");
+      der.className = "badge-dias";
+      der.textContent = ev.badge;
+
+      it.append(izq, der);
+      it.addEventListener("click", () => { CAL.anio = y; CAL.mes = m; CAL.sel = f; pintarCalendario(); });
+      box.appendChild(it);
+    }
+  }
+
+  if (!total) {
+    const p = document.createElement("div");
+    p.className = "nota";
+    p.textContent = "Nada programado en los próximos 30 días.";
+    box.appendChild(p);
+  }
+}
+
+async function agregarNota() {
+  const input = document.getElementById("inNota");
+  const texto = input.value.replace(/[\r\n]+/g, " ").trim();
+  if (!texto) {
+    mostrarEstado("Escribe el texto de la nota.", true);
+    return;
+  }
+  S.notas.push({ fecha: CAL.sel, hecha: false, texto });
+  input.value = "";
+  await sincronizarArchivoVinculado();
+  pintarCalendario();
+  mostrarEstado(`Nota guardada en JSON para ${fechaCorta(CAL.sel)}.`);
+}
+
+async function toggleNota(nota) {
+  nota.hecha = !nota.hecha;
+  await sincronizarArchivoVinculado();
+  pintarCalendario();
+  mostrarEstado(nota.hecha ? "Nota completada." : "Nota pendiente.");
+}
+
+async function borrarNota(nota) {
+  S.notas = S.notas.filter(x => x !== nota);
+  await sincronizarArchivoVinculado();
+  pintarCalendario();
+  mostrarEstado("Nota borrada.");
+}
+
+// ============================================================================
+// PERSISTENCIA EN TIEMPO REAL EN ARCHIVO JSON (contactos.json)
+// ============================================================================
+function serializarContenidoJson() {
+  const payload = {
+    version: "1.0",
+    equipo: "Equipo 404 - CUCEI",
+    actualizadoEn: new Date().toISOString(),
+    estadoOrden: S.estaDesordenado ? "desordenado" : "ordenado",
+    contactos: S.lista.map(c => ({
+      nombre: c.nombre,
+      telefono: c.telefono,
+      correo: c.correo || "",
+      nacimiento: c.nacimiento || ""
+    })),
+    notas: S.notas.map(n => ({
+      fecha: n.fecha,
+      hecha: Boolean(n.hecha),
+      texto: n.texto
+    }))
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+function guardarRespaldoLocal() {
+  try {
+    if (S.lista.length <= 5000) {
+      localStorage.setItem(STORAGE_KEY, serializarContenidoJson());
+    }
+  } catch {}
+}
+
+function cargarDesdeJson(contenidoRaw) {
+  let data;
+  try {
+    data = JSON.parse(contenidoRaw);
+  } catch {
+    throw new Error("El archivo seleccionado no tiene un formato JSON válido.");
+  }
+
+  const listaCruda = Array.isArray(data) ? data : (Array.isArray(data.contactos) ? data.contactos : []);
+  const notasCrudas = Array.isArray(data.notas) ? data.notas : [];
+
   const nuevosContactos = [];
   const nuevasNotas = [];
   const setTel = new Set();
   const mapCumple = new Map();
 
-  for (const linea of lineas) {
-    const l = linea.trim();
-    if (!l) continue;
-    if (l.startsWith("#NOTA|")) {
-      nuevasNotas.push(l);
-      continue;
-    }
-    const [nombre = "", telRaw = "", correo = "", nacimiento = ""] = l.split("|");
-    const tel = limpiarDigitos(telRaw);
-    if (!nombre.trim() || !tel || setTel.has(tel)) continue;
+  for (const item of listaCruda) {
+    const nombre = (item.nombre || "").trim();
+    const tel = limpiarDigitos(item.telefono);
+    if (!nombre || !tel || setTel.has(tel)) continue;
 
     const obj = {
-      nombre: nombre.trim(),
+      nombre,
       telefono: tel,
-      correo: correo.trim(),
-      nacimiento: nacimiento.trim(),
+      correo: (item.correo || "").trim(),
+      nacimiento: (item.nacimiento || "").trim(),
       _clave: normalizarTexto(nombre)
     };
     setTel.add(tel);
@@ -545,61 +1203,573 @@ function cargarDesdeTexto(contenido) {
     }
   }
 
+  for (const n of notasCrudas) {
+    if (ES_FECHA_ISO.test(n.fecha || "") && (n.texto || "").trim()) {
+      nuevasNotas.push({
+        fecha: n.fecha,
+        hecha: Boolean(n.hecha),
+        texto: n.texto.trim()
+      });
+    }
+  }
+
   const t0 = performance.now();
   const statsOrden = { comp: 0 };
+  const ordenado = mergeSort(nuevosContactos, statsOrden);
+  const t1 = performance.now();
+
   S.lista = nuevosContactos;
-  S.orden = mergeSort(nuevosContactos, statsOrden);
+  S.orden = ordenado;
   S.telefonos = setTel;
   S.cumpleanos = mapCumple;
   S.notas = nuevasNotas;
-  const t1 = performance.now();
+  S.paginaActual = 0;
 
+  const { inv, pct } = calcularInversiones(S.lista);
+  S.estaDesordenado = inv > 0;
+  window.MetricasAgenda.inversionesActuales = inv;
+  window.MetricasAgenda.porcentajeDesorden = pct;
   window.MetricasAgenda.ultimoOrdenamientoMs = +(t1 - t0).toFixed(4);
   window.MetricasAgenda.comparacionesOrdenamiento = statsOrden.comp;
 
+  if (nuevosContactos.length > 0) {
+    registrarPuntoHistorial(S.estaDesordenado ? "Carga JSON" : "Ordenado JSON", nuevosContactos.length, statsOrden.comp, inv, +(t1 - t0).toFixed(4));
+  }
+
+  guardarRespaldoLocal();
   actualizarTelemetriaDOM();
   ejecutarBusquedaInstantanea();
+  pintarCalendario();
 }
 
 async function sincronizarArchivoVinculado() {
+  guardarRespaldoLocal();
   if (!S.fileHandle) return;
   try {
     const writable = await S.fileHandle.createWritable();
-    await writable.write(serializarContenidoTxt());
+    await writable.write(serializarContenidoJson());
     await writable.close();
   } catch (err) {
-    mostrarEstado("No se pudo escribir en contactos.txt: " + err.message, true);
+    mostrarEstado("No se pudo escribir en contactos.json: " + err.message, true);
   }
 }
 
-// ============================================================================
-// TELEMETRÍA PARA PÁGINA DE MÉTRICAS Y GENERADOR DE LOTES
-// ============================================================================
 function actualizarTelemetriaDOM() {
   document.getElementById("statTotal").textContent = S.lista.length.toLocaleString("es-MX");
-  document.getElementById("statComp").textContent = window.MetricasAgenda.comparacionesBusqueda.toLocaleString("es-MX");
-  document.getElementById("statTiempoBusq").textContent = `${window.MetricasAgenda.ultimaBusquedaMs.toFixed(2)} ms`;
+  document.getElementById("statEstadoVista").textContent = S.estaDesordenado
+    ? `Desordenado (${window.MetricasAgenda.porcentajeDesorden}%)`
+    : "Ordenado A–Z";
+  document.getElementById("statComp").textContent = `${window.MetricasAgenda.comparacionesBusqueda.toLocaleString("es-MX")} comparaciones`;
+  document.getElementById("statTiempoBusq").textContent = `${window.MetricasAgenda.ultimaBusquedaMs.toFixed(3)} ms`;
   document.getElementById("statTiempoOrden").textContent = `${window.MetricasAgenda.ultimoOrdenamientoMs.toFixed(2)} ms`;
+  document.getElementById("statCompOrden").textContent = `${window.MetricasAgenda.comparacionesOrdenamiento.toLocaleString("es-MX")} comparaciones`;
+  document.getElementById("statDesordenPct").textContent = `${window.MetricasAgenda.porcentajeDesorden}%`;
+  document.getElementById("statInversiones").textContent = `${window.MetricasAgenda.inversionesActuales.toLocaleString("es-MX")} inversiones`;
+  document.getElementById("telemetriaRapida").textContent =
+    `${window.MetricasAgenda.comparacionesBusqueda} comp. · ${window.MetricasAgenda.ultimaBusquedaMs.toFixed(3)} ms`;
 }
 
-function generarLotePrueba(cantidad) {
-  const nombres = ["Ana", "Luis", "Carlos", "María", "Jorge", "Valeria", "Diego", "Sofía", "Eduardo", "Camila"];
-  const apellidos = ["García", "Ortiz", "Hernández", "Mendoza", "Torres", "Ruiz", "López", "Castro", "Gómez", "Ramírez"];
-  const lineas = [];
-  for (let i = 0; i < cantidad; i++) {
-    const nom = `${nombres[i % nombres.length]} ${apellidos[(i * 7) % apellidos.length]} ${i + 1}`;
-    const tel = String(3300000000 + i);
-    const mes = String((i % 12) + 1).padStart(2, "0");
-    const dia = String((i % 28) + 1).padStart(2, "0");
-    lineas.push(`${nom}|${tel}|usuario${i + 1}@equipo404.dev|1995-${mes}-${dia}`);
+// ============================================================================
+// GRÁFICA 1 EN VIVO: CAMBIA CON CADA DESORDENAMIENTO / ORDENAMIENTO REAL
+// ============================================================================
+function prepararCanvasHiDPI(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(300, rect.width) * dpr;
+  canvas.height = 280 * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w: Math.max(300, rect.width), h: 280 };
+}
+
+function dibujarGraficaEnVivo() {
+  const canvas = document.getElementById("canvasVivo");
+  const tooltip = document.getElementById("tipVivo");
+  const hist = window.MetricasAgenda.historialEjecuciones;
+
+  const { ctx, w, h } = prepararCanvasHiDPI(canvas);
+  const pad = { top: 24, right: 24, bottom: 42, left: 58 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, w, h);
+
+  if (!hist.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Pulsa 'Desordenar Agenda' y 'Ordenar con Merge Sort' para ver la gráfica en vivo.", w / 2, h / 2);
+    return;
   }
-  cargarDesdeTexto(lineas.join("\n"));
-  sincronizarArchivoVinculado();
+
+  const maxVal = Math.max(10, ...hist.map(d => Math.max(d.compSeq, d.compMerge, d.inversiones)));
+  const yFromVal = v => pad.top + plotH - (v / maxVal) * plotH;
+
+  // Líneas guía horizontales
+  ctx.strokeStyle = "#1e293b";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const val = Math.round((maxVal / 4) * i);
+    const y = yFromVal(val);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(val.toLocaleString("es-MX"), pad.left - 8, y + 4);
+  }
+
+  const slotW = plotW / hist.length;
+  const barW = Math.min(18, Math.max(5, (slotW - 14) / 4));
+  const zonasHover = [];
+
+  hist.forEach((d, idx) => {
+    const centerX = pad.left + slotW * idx + slotW / 2;
+    const series = [
+      { val: d.compSeq, color: "#ef4444" },
+      { val: d.compMerge, color: "#818cf8" },
+      { val: d.inversiones, color: "#f59e0b" },
+      { val: d.compBin, color: "#10b981" }
+    ];
+
+    const startX = centerX - (series.length * barW) / 2;
+    series.forEach((s, si) => {
+      const bx = startX + si * barW;
+      const by = yFromVal(s.val);
+      const bh = Math.max(2, pad.top + plotH - by);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(bx, by, barW - 1.5, bh);
+    });
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "center";
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.fillText(d.etiqueta, centerX, h - 14);
+
+    zonasHover.push({ x0: pad.left + slotW * idx, x1: pad.left + slotW * (idx + 1), centerX, dato: d });
+  });
+
+  canvas.onmousemove = e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const zona = zonasHover.find(z => mx >= z.x0 && mx <= z.x1);
+    if (!zona) { tooltip.hidden = true; return; }
+    const d = zona.dato;
+    tooltip.hidden = false;
+    tooltip.style.left = `${Math.min(zona.centerX + 10, w - 220)}px`;
+    tooltip.style.top = "16px";
+    tooltip.innerHTML = `
+      <strong>${d.accion} (n = ${d.n})</strong><br>
+      <span style="color:#fca5a5">● Secuencial peor caso:</span> ${d.compSeq} comp.<br>
+      <span style="color:#c7d2fe">● Merge Sort:</span> ${d.compMerge} comp. (${d.tiempoMs.toFixed(3)} ms)<br>
+      <span style="color:#fcd34d">● Inversiones (desorden):</span> ${d.inversiones}<br>
+      <span style="color:#6ee7b7">● Búsqueda Binaria:</span> ${d.compBin} comp.
+    `;
+  };
+  canvas.onmouseleave = () => { tooltip.hidden = true; };
 }
 
 // ============================================================================
-// EVENTOS DE INTERFAZ
+// BENCHMARK DE LOTES SINTÉTICOS (100 - 100,000) Y GRÁFICAS ESTÁTICAS
 // ============================================================================
+function generarRegistrosSinteticos(n) {
+  const nombres = ["Ana", "Luis", "Carlos", "María", "Jorge", "Valeria", "Diego", "Sofía", "Eduardo", "Camila", "Fernanda", "Mateo"];
+  const apellidos = ["García", "Ortiz", "Hernández", "Mendoza", "Torres", "Ruiz", "López", "Castro", "Gómez", "Ramírez", "Vargas", "Morales"];
+  const arr = new Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const salto = (i * 7919) % n;
+    const nom = `${nombres[salto % nombres.length]} ${apellidos[(salto * 3) % apellidos.length]} ${salto + 1}`;
+    const tel = String(3300000000 + i);
+    arr[i] = {
+      nombre: nom,
+      telefono: tel,
+      correo: `user${i}@equipo404.dev`,
+      nacimiento: `1996-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")}`,
+      _clave: normalizarTexto(nom)
+    };
+  }
+  return arr;
+}
+
+function ejecutarBenchmarkCompleto() {
+  const tamanos = [100, 1000, 10000, 100000];
+  const resultados = [];
+
+  for (const n of tamanos) {
+    const dataset = generarRegistrosSinteticos(n);
+    const objetivo = dataset[Math.floor(n * 0.85)];
+    const claveBuscada = objetivo._clave;
+    const telBuscado = objetivo.telefono;
+
+    const iterSeq = n <= 10000 ? 30 : 10;
+    let compSeq = 0;
+    const tSeq0 = performance.now();
+    for (let r = 0; r < iterSeq; r++) {
+      compSeq = 0;
+      for (let i = 0; i < dataset.length; i++) {
+        compSeq++;
+        if (dataset[i]._clave === claveBuscada) break;
+      }
+    }
+    const tiempoSeqMs = (performance.now() - tSeq0) / iterSeq;
+
+    const statsSort = { comp: 0 };
+    const tSort0 = performance.now();
+    const ordenado = mergeSort(dataset, statsSort);
+    const tiempoSortMs = performance.now() - tSort0;
+
+    const iterBin = 500;
+    let compBin = 0;
+    const tBin0 = performance.now();
+    for (let r = 0; r < iterBin; r++) {
+      const st = { comp: 0 };
+      const idx = lowerBound(ordenado, claveBuscada, st);
+      if (idx < ordenado.length && ordenado[idx]._clave === claveBuscada) {
+        st.comp++;
+      }
+      compBin = st.comp;
+    }
+    const tiempoBinMs = (performance.now() - tBin0) / iterBin;
+
+    const tHashBuild0 = performance.now();
+    const mapaHash = new Map();
+    for (let i = 0; i < dataset.length; i++) {
+      mapaHash.set(dataset[i].telefono, dataset[i]);
+    }
+    const tiempoHashBuildMs = performance.now() - tHashBuild0;
+
+    const iterHash = 1000;
+    const tHashGet0 = performance.now();
+    for (let r = 0; r < iterHash; r++) {
+      mapaHash.get(telBuscado);
+    }
+    const tiempoHashGetMs = (performance.now() - tHashGet0) / iterHash;
+
+    const ahorroPorConsulta = Math.max(tiempoSeqMs - tiempoBinMs, 0.0001);
+    const puntoEquilibrioK = Math.ceil(tiempoSortMs / ahorroPorConsulta);
+
+    resultados.push({
+      n,
+      tiempoSeqMs,
+      compSeq,
+      tiempoSortMs,
+      compSort: statsSort.comp,
+      tiempoBinMs,
+      compBin,
+      tiempoHashBuildMs,
+      tiempoHashGetMs,
+      compHash: 1,
+      puntoEquilibrioK
+    });
+  }
+
+  window.MetricasAgenda.resultadosBenchmark = resultados;
+  renderizarTablaBenchmark(resultados);
+  renderizarResumenEquilibrio(resultados);
+  dibujarGraficaComparaciones(resultados);
+  dibujarGraficaEquilibrio(resultados[resultados.length - 1]);
+}
+
+function renderizarTablaBenchmark(resultados) {
+  const tbody = document.getElementById("tbodyResultados");
+  tbody.innerHTML = resultados.map(r => `
+    <tr>
+      <td><strong>${r.n.toLocaleString("es-MX")}</strong></td>
+      <td>${r.tiempoSeqMs.toFixed(4)} ms <br><small style="color:var(--mut)">${r.compSeq.toLocaleString("es-MX")} comp.</small></td>
+      <td>${r.tiempoSortMs.toFixed(2)} ms <br><small style="color:var(--mut)">${r.compSort.toLocaleString("es-MX")} comp.</small></td>
+      <td>${r.tiempoBinMs.toFixed(5)} ms <br><small style="color:var(--mut)">${r.compBin} comp.</small></td>
+      <td>Build: ${r.tiempoHashBuildMs.toFixed(2)} ms <br><small style="color:var(--mut)">Get: ${r.tiempoHashGetMs.toFixed(5)} ms (1 op)</small></td>
+      <td><strong style="color:var(--amber)">${r.puntoEquilibrioK.toLocaleString("es-MX")} búsquedas</strong></td>
+    </tr>
+  `).join("");
+}
+
+function renderizarResumenEquilibrio(resultados) {
+  const r100k = resultados[resultados.length - 1];
+  const factorComp = Math.round(r100k.compSeq / Math.max(r100k.compBin, 1));
+  document.getElementById("textoEquilibrio").innerHTML = `
+    <strong>Análisis del Punto de Equilibrio (Break-even):</strong><br>
+    Para <strong>n = 100,000 contactos</strong>, ordenar inicialmente con <em>Merge Sort</em> toma <strong>${r100k.tiempoSortMs.toFixed(2)} ms</strong>, mientras que cada <em>Búsqueda Binaria</em> requiere solo <strong>${r100k.compBin} comparaciones</strong> (${r100k.tiempoBinMs.toFixed(5)} ms) frente a las <strong>${r100k.compSeq.toLocaleString("es-MX")} comparaciones</strong> (${r100k.tiempoSeqMs.toFixed(4)} ms) de la búsqueda secuencial —una reducción de <strong>${factorComp.toLocaleString("es-MX")}×</strong> en operaciones por consulta.<br>
+    El costo del ordenamiento inicial se amortiza completamente a partir de la consulta <strong>k* = ${r100k.puntoEquilibrioK.toLocaleString("es-MX")}</strong>; mientras que la <em>Indexación Hash (Set/Map)</em> resuelve duplicados y teléfonos exactos en <strong>1 operación O(1)</strong>.
+  `;
+}
+
+function dibujarGraficaComparaciones(resultados) {
+  const canvas = document.getElementById("canvasComparaciones");
+  const tooltip = document.getElementById("tipComp");
+  if (!resultados.length) return;
+
+  const { ctx, w, h } = prepararCanvasHiDPI(canvas);
+  const pad = { top: 24, right: 24, bottom: 38, left: 58 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const maxLog = 5;
+  const yFromVal = v => pad.top + plotH - (Math.log10(Math.max(1, v)) / maxLog) * plotH;
+  const xFromIdx = i => pad.left + (i / (resultados.length - 1)) * plotW;
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  for (let p = 0; p <= maxLog; p++) {
+    const val = Math.pow(10, p);
+    const y = yFromVal(val);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(val.toLocaleString("es-MX"), pad.left - 8, y + 4);
+  }
+
+  ctx.textAlign = "center";
+  resultados.forEach((r, i) => ctx.fillText(`n=${r.n.toLocaleString("es-MX")}`, xFromIdx(i), h - 12));
+
+  const series = [
+    { key: "compSeq", color: "#ef4444" },
+    { key: "compBin", color: "#818cf8" },
+    { key: "compHash", color: "#10b981" }
+  ];
+
+  for (const s of series) {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    resultados.forEach((r, i) => {
+      const x = xFromIdx(i), y = yFromVal(r[s.key]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    resultados.forEach((r, i) => {
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(xFromIdx(i), yFromVal(r[s.key]), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  canvas.onmousemove = e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    let idxCercano = 0, minDist = Infinity;
+    resultados.forEach((_, i) => {
+      const d = Math.abs(mx - xFromIdx(i));
+      if (d < minDist) { minDist = d; idxCercano = i; }
+    });
+    if (minDist > 55) { tooltip.hidden = true; return; }
+    const d = resultados[idxCercano];
+    tooltip.hidden = false;
+    tooltip.style.left = `${Math.min(xFromIdx(idxCercano) + 12, w - 190)}px`;
+    tooltip.style.top = `18px`;
+    tooltip.innerHTML = `
+      <strong>Lote n = ${d.n.toLocaleString("es-MX")}</strong><br>
+      <span style="color:#fca5a5">● Secuencial:</span> ${d.compSeq.toLocaleString("es-MX")} comp.<br>
+      <span style="color:#c7d2fe">● Binaria:</span> ${d.compBin} comp.<br>
+      <span style="color:#6ee7b7">● Hash:</span> 1 op.
+    `;
+  };
+  canvas.onmouseleave = () => { tooltip.hidden = true; };
+}
+
+function dibujarGraficaEquilibrio(dato100k) {
+  const canvas = document.getElementById("canvasEquilibrio");
+  const tooltip = document.getElementById("tipEq");
+  if (!dato100k) return;
+
+  const { ctx, w, h } = prepararCanvasHiDPI(canvas);
+  const pad = { top: 24, right: 24, bottom: 38, left: 58 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const kStar = dato100k.puntoEquilibrioK;
+  const maxK = Math.max(20, Math.ceil(kStar * 2.2));
+  const costoSeqMax = maxK * dato100k.tiempoSeqMs;
+  const costoDyVMax = dato100k.tiempoSortMs + maxK * dato100k.tiempoBinMs;
+  const maxY = Math.max(costoSeqMax, costoDyVMax) * 1.1;
+
+  const xFromK = k => pad.left + (k / maxK) * plotW;
+  const yFromMs = ms => pad.top + plotH - (ms / maxY) * plotH;
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const valMs = (maxY / 4) * i;
+    const y = yFromMs(valMs);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(`${valMs.toFixed(1)} ms`, pad.left - 8, y + 4);
+  }
+
+  ctx.textAlign = "center";
+  for (let i = 0; i <= 4; i++) {
+    const kVal = Math.round((maxK / 4) * i);
+    ctx.fillText(`${kVal} cons.`, xFromK(kVal), h - 12);
+  }
+
+  ctx.strokeStyle = "#ef4444";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(xFromK(0), yFromMs(0));
+  ctx.lineTo(xFromK(maxK), yFromMs(costoSeqMax));
+  ctx.stroke();
+
+  ctx.strokeStyle = "#818cf8";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(xFromK(0), yFromMs(dato100k.tiempoSortMs));
+  ctx.lineTo(xFromK(maxK), yFromMs(costoDyVMax));
+  ctx.stroke();
+
+  if (kStar <= maxK) {
+    const eqX = xFromK(kStar);
+    const eqY = yFromMs(kStar * dato100k.tiempoSeqMs);
+
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.moveTo(eqX, eqY);
+    ctx.lineTo(eqX, pad.top + plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(eqX, eqY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fcd34d";
+    ctx.font = "bold 11px system-ui, sans-serif";
+    ctx.fillText(`k* = ${kStar}`, eqX, eqY - 10);
+  }
+
+  canvas.onmousemove = e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    if (mx < pad.left || mx > w - pad.right) { tooltip.hidden = true; return; }
+    const kHover = Math.round(((mx - pad.left) / plotW) * maxK);
+    const tSeq = kHover * dato100k.tiempoSeqMs;
+    const tDyV = dato100k.tiempoSortMs + kHover * dato100k.tiempoBinMs;
+
+    tooltip.hidden = false;
+    tooltip.style.left = `${Math.min(mx + 12, w - 210)}px`;
+    tooltip.style.top = `18px`;
+    tooltip.innerHTML = `
+      <strong>Tras k = ${kHover} búsquedas</strong><br>
+      <span style="color:#fca5a5">● Secuencial acum.:</span> ${tSeq.toFixed(2)} ms<br>
+      <span style="color:#c7d2fe">● Sort + Binaria:</span> ${tDyV.toFixed(2)} ms<br>
+      <span style="color:#fcd34d">${tDyV < tSeq ? "✓ Divide y Vencerás ya gana" : "⏳ Amortizando Merge Sort"}</span>
+    `;
+  };
+  canvas.onmouseleave = () => { tooltip.hidden = true; };
+}
+
+// ============================================================================
+// NAVEGACIÓN Y EVENTOS
+// ============================================================================
+const tabAgenda = document.getElementById("tabAgenda");
+const tabMetricas = document.getElementById("tabMetricas");
+const vistaAgenda = document.getElementById("vistaAgenda");
+const vistaMetricas = document.getElementById("vistaMetricas");
+
+tabAgenda.addEventListener("click", () => {
+  tabAgenda.classList.add("activo");
+  tabMetricas.classList.remove("activo");
+  vistaAgenda.hidden = false;
+  vistaMetricas.hidden = true;
+});
+
+tabMetricas.addEventListener("click", () => {
+  tabMetricas.classList.add("activo");
+  tabAgenda.classList.remove("activo");
+  vistaAgenda.hidden = true;
+  vistaMetricas.hidden = false;
+  dibujarGraficaEnVivo();
+  if (window.MetricasAgenda.resultadosBenchmark.length === 0) {
+    ejecutarBenchmarkCompleto();
+  } else {
+    dibujarGraficaComparaciones(window.MetricasAgenda.resultadosBenchmark);
+    dibujarGraficaEquilibrio(window.MetricasAgenda.resultadosBenchmark.at(-1));
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (!vistaMetricas.hidden) {
+    dibujarGraficaEnVivo();
+    if (window.MetricasAgenda.resultadosBenchmark.length > 0) {
+      dibujarGraficaComparaciones(window.MetricasAgenda.resultadosBenchmark);
+      dibujarGraficaEquilibrio(window.MetricasAgenda.resultadosBenchmark.at(-1));
+    }
+  }
+});
+
+// Botones de Desordenar y Ordenar en ambas pestañas
+document.getElementById("btnDesordenar").addEventListener("click", desordenarContactos);
+document.getElementById("btnOrdenar").addEventListener("click", ordenarContactosConMergeSort);
+document.getElementById("btnDesordenarMetricas").addEventListener("click", desordenarContactos);
+document.getElementById("btnOrdenarMetricas").addEventListener("click", ordenarContactosConMergeSort);
+document.getElementById("btnLimpiarHistorial").addEventListener("click", () => {
+  window.MetricasAgenda.historialEjecuciones = [];
+  dibujarGraficaEnVivo();
+});
+
+document.getElementById("btnEjecutarBenchmark").addEventListener("click", ejecutarBenchmarkCompleto);
+
+document.querySelectorAll("[data-cargar-agenda]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const cantidad = Number(btn.dataset.cargarAgenda);
+    const lotes = generarRegistrosSinteticos(cantidad);
+    const t0 = performance.now();
+    const stats = { comp: 0 };
+    const setTel = new Set();
+    const mapCumple = new Map();
+    const unicos = [];
+
+    for (const c of lotes) {
+      if (setTel.has(c.telefono)) continue;
+      setTel.add(c.telefono);
+      unicos.push(c);
+      const cc = claveCumple(c.nacimiento);
+      if (cc) {
+        if (!mapCumple.has(cc)) mapCumple.set(cc, []);
+        mapCumple.get(cc).push(c);
+      }
+    }
+
+    S.lista = unicos;
+    S.orden = mergeSort(unicos, stats);
+    S.estaDesordenado = true; // Llegan en el orden pseudoaleatorio generado
+    S.telefonos = setTel;
+    S.cumpleanos = mapCumple;
+    S.paginaActual = 0;
+
+    const { inv, pct } = calcularInversiones(S.lista);
+    window.MetricasAgenda.inversionesActuales = inv;
+    window.MetricasAgenda.porcentajeDesorden = pct;
+    window.MetricasAgenda.ultimoOrdenamientoMs = +(performance.now() - t0).toFixed(4);
+    window.MetricasAgenda.comparacionesOrdenamiento = stats.comp;
+
+    registrarPuntoHistorial("Lote Generado", cantidad, stats.comp, inv, window.MetricasAgenda.ultimoOrdenamientoMs);
+
+    await sincronizarArchivoVinculado();
+    actualizarTelemetriaDOM();
+    ejecutarBusquedaInstantanea();
+    pintarCalendario();
+    dibujarGraficaEnVivo();
+    mostrarEstado(`Se cargaron ${cantidad.toLocaleString("es-MX")} contactos en la agenda (listos para ordenar/desordenar).`);
+  });
+});
+
 function mostrarEstado(msg, esError = false) {
   const el = document.getElementById("estado");
   el.textContent = msg;
@@ -616,9 +1786,8 @@ document.getElementById("formContacto").addEventListener("submit", async (e) => 
       correo: document.getElementById("correo").value,
       nacimiento: document.getElementById("nacimiento").value
     }, editOriginal);
-
     cancelarEdicion();
-    mostrarEstado(editOriginal ? "Contacto actualizado y sincronizado." : "Contacto guardado y sincronizado.");
+    mostrarEstado(editOriginal ? "Contacto actualizado en JSON en tiempo real." : "Contacto guardado en JSON en tiempo real.");
   } catch (err) {
     mostrarEstado(err.message, true);
   }
@@ -629,50 +1798,86 @@ document.getElementById("btnCancelarEdicion").addEventListener("click", () => {
   mostrarEstado("Edición cancelada.");
 });
 
-// Búsqueda instantánea al escribir
-document.getElementById("buscador").addEventListener("input", ejecutarBusquedaInstantanea);
+document.getElementById("buscador").addEventListener("input", () => {
+  S.paginaActual = 0;
+  ejecutarBusquedaInstantanea();
+});
 
 document.getElementById("btnLimpiarBusq").addEventListener("click", () => {
   const input = document.getElementById("buscador");
   input.value = "";
+  S.paginaActual = 0;
   input.focus();
   ejecutarBusquedaInstantanea();
 });
 
-// Controles de archivo contactos.txt
-document.getElementById("btnAbrirTxt").addEventListener("click", async () => {
+document.getElementById("pagPrev").addEventListener("click", () => {
+  S.paginaActual--;
+  ejecutarBusquedaInstantanea();
+});
+
+document.getElementById("pagNext").addEventListener("click", () => {
+  S.paginaActual++;
+  ejecutarBusquedaInstantanea();
+});
+
+document.getElementById("btnNota").addEventListener("click", agregarNota);
+document.getElementById("inNota").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    agregarNota();
+  }
+});
+document.getElementById("calPrev").addEventListener("click", () => {
+  if (--CAL.mes < 0) { CAL.mes = 11; CAL.anio--; }
+  pintarCalendario();
+});
+document.getElementById("calHoy").addEventListener("click", () => {
+  const ahora = new Date();
+  CAL.anio = ahora.getFullYear();
+  CAL.mes = ahora.getMonth();
+  CAL.sel = hoyISO();
+  pintarCalendario();
+});
+document.getElementById("calNext").addEventListener("click", () => {
+  if (++CAL.mes > 11) { CAL.mes = 0; CAL.anio++; }
+  pintarCalendario();
+});
+
+// Persistencia File System Access API para JSON
+document.getElementById("btnAbrirJson").addEventListener("click", async () => {
   if (!window.showOpenFilePicker) {
-    mostrarEstado("Tu navegador no soporta vinculación directa. Usa 'Importar .txt'.", true);
+    mostrarEstado("Tu navegador no soporta vinculación directa. Usa 'Importar .json'.", true);
     return;
   }
   try {
     const [handle] = await window.showOpenFilePicker({
-      types: [{ description: "Archivo de texto", accept: { "text/plain": [".txt"] } }]
+      types: [{ description: "Archivo JSON", accept: { "application/json": [".json"] } }]
     });
     S.fileHandle = handle;
     const file = await handle.getFile();
-    cargarDesdeTexto(await file.text());
-    document.getElementById("archivoInfo").textContent = `Vinculado: ${file.name} (${S.lista.length} contactos)`;
-    mostrarEstado("Archivo vinculado correctamente.");
+    cargarDesdeJson(await file.text());
+    document.getElementById("archivoInfo").textContent = `Vinculado en tiempo real: ${file.name} (${S.lista.length} contactos)`;
+    mostrarEstado("Archivo JSON vinculado en tiempo real.");
   } catch (err) {
     if (err.name !== "AbortError") mostrarEstado(err.message, true);
   }
 });
 
-document.getElementById("btnCrearTxt").addEventListener("click", async () => {
+document.getElementById("btnCrearJson").addEventListener("click", async () => {
   if (!window.showSaveFilePicker) {
-    mostrarEstado("Tu navegador no soporta creación directa. Usa 'Descargar .txt'.", true);
+    mostrarEstado("Tu navegador no soporta creación directa. Usa 'Descargar .json'.", true);
     return;
   }
   try {
     const handle = await window.showSaveFilePicker({
-      suggestedName: "contactos.txt",
-      types: [{ description: "Archivo de texto", accept: { "text/plain": [".txt"] } }]
+      suggestedName: "contactos.json",
+      types: [{ description: "Archivo JSON", accept: { "application/json": [".json"] } }]
     });
     S.fileHandle = handle;
     await sincronizarArchivoVinculado();
-    document.getElementById("archivoInfo").textContent = `Vinculado: ${handle.name}`;
-    mostrarEstado("Archivo contactos.txt creado y vinculado.");
+    document.getElementById("archivoInfo").textContent = `Vinculado en tiempo real: ${handle.name}`;
+    mostrarEstado("Archivo contactos.json creado y vinculado en tiempo real.");
   } catch (err) {
     if (err.name !== "AbortError") mostrarEstado(err.message, true);
   }
@@ -681,34 +1886,51 @@ document.getElementById("btnCrearTxt").addEventListener("click", async () => {
 document.getElementById("inputImportar").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  cargarDesdeTexto(await file.text());
-  await sincronizarArchivoVinculado();
-  document.getElementById("archivoInfo").textContent = S.fileHandle
-    ? `Vinculado: ${S.fileHandle.name} (importado ${file.name})`
-    : `Importado en memoria: ${file.name}`;
-  mostrarEstado(`Se cargaron ${S.lista.length} contactos.`);
+  try {
+    cargarDesdeJson(await file.text());
+    await sincronizarArchivoVinculado();
+    document.getElementById("archivoInfo").textContent = S.fileHandle
+      ? `Vinculado: ${S.fileHandle.name} (importado ${file.name})`
+      : `Importado en memoria: ${file.name}`;
+    mostrarEstado(`Se cargaron ${S.lista.length} contactos desde JSON.`);
+  } catch (err) {
+    mostrarEstado(err.message, true);
+  }
   e.target.value = "";
 });
 
-document.getElementById("btnDescargarTxt").addEventListener("click", () => {
-  const blob = new Blob([serializarContenidoTxt()], { type: "text/plain;charset=utf-8" });
+document.getElementById("btnDescargarJson").addEventListener("click", () => {
+  const blob = new Blob([serializarContenidoJson()], { type: "application/json;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "contactos.txt";
+  a.download = "contactos.json";
   a.click();
   URL.revokeObjectURL(a.href);
 });
 
-// Eventos delegados para los lotes (cuando se monten en la página de métricas)
-document.getElementById("panelMetricas").addEventListener("click", (e) => {
-  const lote = e.target.dataset.lote;
-  if (lote) generarLotePrueba(Number(lote));
-});
-
-// Inicialización con registros base de ejemplo
-cargarDesdeTexto(`Ana García|3310000001|ana.garcia@equipo404.dev|1998-11-28
-Luis Ortiz|3310000002|luis.ortiz@equipo404.dev|2000-12-05
-#NOTA|2026-11-30|Entregar proyecto de Análisis de Algoritmos`);
+// Inicialización desde respaldo local JSON o datos base
+const respaldoGuardado = localStorage.getItem(STORAGE_KEY);
+if (respaldoGuardado && respaldoGuardado.trim()) {
+  try {
+    cargarDesdeJson(respaldoGuardado);
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+}
+if (S.lista.length === 0) {
+  cargarDesdeJson(JSON.stringify({
+    contactos: [
+      { nombre: "Ana García", telefono: "3310000001", correo: "ana.garcia@equipo404.dev", nacimiento: "1998-11-28" },
+      { nombre: "Luis Ortiz", telefono: "3310000002", correo: "luis.ortiz@equipo404.dev", nacimiento: "2000-12-05" },
+      { nombre: "Roberto Hernández", telefono: "3310000003", correo: "roberto.h@equipo404.dev", nacimiento: "1999-05-14" },
+      { nombre: "Bryhan García", telefono: "3310000004", correo: "bryhan.g@equipo404.dev", nacimiento: "1999-08-21" },
+      { nombre: "Emmanuel Ortiz", telefono: "3310000005", correo: "emmanuel.o@equipo404.dev", nacimiento: "1998-03-10" }
+    ],
+    notas: [
+      { fecha: "2026-11-30", hecha: false, texto: "Entregar proyecto de Análisis de Algoritmos" }
+    ]
+  }));
+}
 </script>
 </body>
 </html>

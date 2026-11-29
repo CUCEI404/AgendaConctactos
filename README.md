@@ -90,6 +90,20 @@ agenda-algoritmica/
 
 ---
 
+
+## Persistencia en Tiempo Real (`contactos.json`)
+
+* **Vinculación directa:** Integración con la *File System Access API* (Google Chrome / Microsoft Edge) para leer y sobrescribir automáticamente `contactos.json` tras cada inserción, edición, eliminación, nota o cambio de ordenamiento.
+* **Estructura JSON:**
+  ```json
+  {
+    "version": "1.0",
+    "equipo": "Equipo 404 - CUCEI",
+    "estadoOrden": "ordenado",
+    "contactos": [{ "nombre": "...", "telefono": "...", "correo": "...", "nacimiento": "..." }],
+    "notas": [{ "fecha": "YYYY-MM-DD", "hecha": false, "texto": "..." }]
+  }
+
 ## Instalación y Uso
 
 Al tratarse de una aplicación web estática sin dependencias externas ni servicios de backend, su despliegue es inmediato:
