@@ -1486,12 +1486,11 @@ function renderizarTablaBenchmark(resultados) {
   const tbody = document.getElementById("tbodyResultados");
   tbody.innerHTML = resultados.map(r => `
     <tr>
-      <td><strong>${r.n.toLocaleString("es-MX")}</strong></td>
-      <td>${r.tiempoSeqMs.toFixed(4)} ms <br><small style="color:var(--mut)">${r.compSeq.toLocaleString("es-MX")} comp.</small></td>
-      <td>${r.tiempoSortMs.toFixed(2)} ms <br><small style="color:var(--mut)">${r.compSort.toLocaleString("es-MX")} comp.</small></td>
-      <td>${r.tiempoBinMs.toFixed(5)} ms <br><small style="color:var(--mut)">${r.compBin} comp.</small></td>
-      <td>Build: ${r.tiempoHashBuildMs.toFixed(2)} ms <br><small style="color:var(--mut)">Get: ${r.tiempoHashGetMs.toFixed(5)} ms (1 op)</small></td>
-      <td><strong style="color:var(--amber)">${r.puntoEquilibrioK.toLocaleString("es-MX")} búsquedas</strong></td>
+            <td><strong>${r.n.toLocaleString("es-MX")}</strong><br><small style="color:var(--mut)">${r.verificado ? "✓ resultados verificados" : "✗ resultados distintos"}</small></td>
+      <td>${r.tiempoSeqMs.toFixed(4)} ms <br><small style="color:var(--mut)">${r.compSeq.toLocaleString("es-MX")} comp. (promedio)</small></td>
+      <td>${r.tiempoSortMs.toFixed(3)} ms <br><small style="color:var(--mut)">${r.compSort.toLocaleString("es-MX")} comp.</small></td>
+      <td>${r.tiempoBinMs.toFixed(5)} ms <br><small style="color:var(--mut)">${r.compBin} comp. (promedio)</small></td>
+      <td>Build: ${r.tiempoHashBuildMs.toFixed(3)} ms <br><small style="color:var(--mut)">Get: ${r.tiempoHashGetMs.toFixed(5)} ms (1 op)</small></td>
     </tr>
   `).join("");
 }
@@ -1502,7 +1501,8 @@ function renderizarResumenEquilibrio(resultados) {
   document.getElementById("textoEquilibrio").innerHTML = `
     <strong>Análisis del Punto de Equilibrio (Break-even):</strong><br>
     Para <strong>n = 100,000 contactos</strong>, ordenar inicialmente con <em>Merge Sort</em> toma <strong>${r100k.tiempoSortMs.toFixed(2)} ms</strong>, mientras que cada <em>Búsqueda Binaria</em> requiere solo <strong>${r100k.compBin} comparaciones</strong> (${r100k.tiempoBinMs.toFixed(5)} ms) frente a las <strong>${r100k.compSeq.toLocaleString("es-MX")} comparaciones</strong> (${r100k.tiempoSeqMs.toFixed(4)} ms) de la búsqueda secuencial —una reducción de <strong>${factorComp.toLocaleString("es-MX")}×</strong> en operaciones por consulta.<br>
-    El costo del ordenamiento inicial se amortiza completamente a partir de la consulta <strong>k* = ${r100k.puntoEquilibrioK.toLocaleString("es-MX")}</strong>; mientras que la <em>Indexación Hash (Set/Map)</em> resuelve duplicados y teléfonos exactos en <strong>1 operación O(1)</strong>.
+    El costo del ordenamiento inicial se amortiza completamente a partir de la consulta <strong>k* = ${r100k.puntoEquilibrioK.toLocaleString("es-MX")}</strong>; ; mientras que la <em>Indexación Hash (Map)</em> resuelve la misma búsqueda exacta en <strong>1 operación O(1)</strong>, a cambio de construir la tabla (${r100k.tiempoHashBuildMs.toFixed(2)} ms) y ocupar memoria extra.<br>
+    <small>Metodología: cada tamaño usa los mismos datos sintéticos; se promedian 10 contactos objetivo repartidos en toda la lista y cada medición se repite hasta acumular al menos 25 ms para evitar el redondeo del reloj del navegador.</small>
   `;
 }
 
