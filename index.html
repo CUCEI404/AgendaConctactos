@@ -1509,7 +1509,7 @@ function renderizarResumenEquilibrio(resultados) {
   document.getElementById("textoEquilibrio").innerHTML = `
     <strong>Análisis del Punto de Equilibrio (Break-even):</strong><br>
     Para <strong>n = 100,000 contactos</strong>, ordenar inicialmente con <em>Merge Sort</em> toma <strong>${r100k.tiempoSortMs.toFixed(2)} ms</strong>, mientras que cada <em>Búsqueda Binaria</em> requiere solo <strong>${r100k.compBin} comparaciones</strong> (${r100k.tiempoBinMs.toFixed(5)} ms) frente a las <strong>${r100k.compSeq.toLocaleString("es-MX")} comparaciones</strong> (${r100k.tiempoSeqMs.toFixed(4)} ms) de la búsqueda secuencial —una reducción de <strong>${factorComp.toLocaleString("es-MX")}×</strong> en operaciones por consulta.<br>
-    El costo del ordenamiento inicial se amortiza completamente a partir de la consulta <strong>k* = ${r100k.puntoEquilibrioK.toLocaleString("es-MX")}</strong>; ; mientras que la <em>Indexación Hash (Map)</em> resuelve la misma búsqueda exacta en <strong>1 operación O(1)</strong>, a cambio de construir la tabla (${r100k.tiempoHashBuildMs.toFixed(2)} ms) y ocupar memoria extra.<br>
+    El costo del ordenamiento inicial se amortiza completamente a partir de la consulta <strong>k* = ${r100k.puntoEquilibrioK.toLocaleString("es-MX")}</strong>; mientras que la <em>Indexación Hash (Map)</em> resuelve la misma búsqueda exacta en <strong>1 operación O(1)</strong>, a cambio de construir la tabla (${r100k.tiempoHashBuildMs.toFixed(2)} ms) y ocupar memoria extra.<br>
     <small>Metodología: cada tamaño usa los mismos datos sintéticos; se promedian 10 contactos objetivo repartidos en toda la lista y cada medición se repite hasta acumular al menos 25 ms para evitar el redondeo del reloj del navegador.</small>
   `;
 }
