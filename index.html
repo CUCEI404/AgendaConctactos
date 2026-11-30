@@ -266,19 +266,17 @@ tr:hover td{background:rgba(30,41,59,.45)}
   <!-- GRÁFICA EN VIVO DE LOS CONTACTOS INSERTADOS -->
   <div class="panel">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-      <h3 style="margin:0;color:var(--txt)">1. Gráfica Dinámica en Vivo: Impacto de Cada Desordenamiento en tus Contactos Actuales (Historial de Ejecuciones)</h3>
+          <h3 style="margin:0;color:var(--txt)">1. Costo de ordenar tu agenda: Merge Sort vs. ordenamiento simple O(n²)</h3>
       <button type="button" class="btn-sm" id="btnLimpiarHistorial">Limpiar historial de gráfica</button>
     </div>
-    <p class="nota" style="margin:0 0 10px">Cada vez que pulsas <strong>Desordenar</strong> y luego <strong>Ordenar</strong> (o agregas contactos), se registra una nueva barra en la gráfica mostrando las comparaciones exactas realizadas por Merge Sort frente al peor caso Secuencial sobre tu arreglo real.</p>
+    <p class="nota" style="margin:0 0 10px">Se agrega un grupo de barras cada vez que <strong>cargas un lote</strong> o <strong>desordenas</strong> la agenda. La barra <strong>morada</strong> son las comparaciones reales que hizo Merge Sort para ordenarla. La <strong>naranja</strong> son las <strong>inversiones</strong>: pares de contactos en orden equivocado, que es lo que tendría que corregir un ordenamiento simple como Bubble o Insertion Sort (O(n²)). Escala logarítmica: cada línea vale 10 veces más.</p>
     <div class="chart-box" id="boxChartVivo">
       <canvas id="canvasVivo"></canvas>
       <div class="tooltip-chart" id="tipVivo" hidden></div>
     </div>
     <div class="leyenda">
-      <span><i class="dot" style="background:#ef4444"></i>Búsqueda Secuencial (Peor Caso n)</span>
-      <span><i class="dot" style="background:#818cf8"></i>Comparaciones Merge Sort (O(n log n))</span>
-      <span><i class="dot" style="background:#f59e0b"></i>Inversiones (Pares desordenados)</span>
-      <span><i class="dot" style="background:#10b981"></i>Búsqueda Binaria (O(log n))</span>
+      <span><i class="dot" style="background:#818cf8"></i>Comparaciones de Merge Sort (O(n log n))</span>
+      <span><i class="dot" style="background:#f59e0b"></i>Inversiones: trabajo de un ordenamiento simple (O(n²))</span>
     </div>
   </div>
 
@@ -556,7 +554,7 @@ async function ordenarContactosConMergeSort() {
     return;
   }
 
-  const { inv } = calcularInversiones(S.lista);
+
   const stats = { comp: 0 };
   const t0 = performance.now();
   const ordenado = mergeSort(S.lista, stats);
@@ -572,7 +570,6 @@ async function ordenarContactosConMergeSort() {
   window.MetricasAgenda.inversionesActuales = 0;
   window.MetricasAgenda.porcentajeDesorden = 0;
 
-  registrarPuntoHistorial("Ordenado (Merge Sort)", S.lista.length, stats.comp, inv, ms);
 
   await sincronizarArchivoVinculado();
   actualizarTelemetriaDOM();
@@ -1299,7 +1296,7 @@ function dibujarGraficaEnVivo() {
   const hist = window.MetricasAgenda.historialEjecuciones;
 
   const { ctx, w, h } = prepararCanvasHiDPI(canvas);
-  const pad = { top: 24, right: 24, bottom: 42, left: 58 };
+  const pad = { top: 24, right: 24, bottom: 42, left: 70 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
@@ -1309,20 +1306,20 @@ function dibujarGraficaEnVivo() {
     ctx.fillStyle = "#94a3b8";
     ctx.font = "13px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Pulsa 'Desordenar Agenda' y 'Ordenar con Merge Sort' para ver la gráfica en vivo.", w / 2, h / 2);
+    ctx.fillText("Pulsa 'Desordenar Agenda y Medir' o carga un lote para ver la gráfica.", w / 2, h / 2);
     return;
   }
 
-  const maxVal = Math.max(10, ...hist.map(d => Math.max(d.compSeq, d.compMerge, d.inversiones)));
-  const yFromVal = v => pad.top + plotH - (v / maxVal) * plotH;
+  const maxVal = Math.max(10, ...hist.map(d => Math.max(d.compMerge, d.inversiones)));
+  const expMax = Math.ceil(Math.log10(maxVal));
+  const yFromVal = v => pad.top + plotH - (Math.log10(Math.max(v, 1)) / expMax) * plotH;
 
-  // Líneas guía horizontales
   ctx.strokeStyle = "#1e293b";
   ctx.fillStyle = "#94a3b8";
   ctx.font = "11px system-ui, sans-serif";
   ctx.textAlign = "right";
-  for (let i = 0; i <= 4; i++) {
-    const val = Math.round((maxVal / 4) * i);
+  for (let e = 0; e <= expMax; e++) {
+    const val = 10 ** e;
     const y = yFromVal(val);
     ctx.beginPath();
     ctx.moveTo(pad.left, y);
@@ -1332,16 +1329,14 @@ function dibujarGraficaEnVivo() {
   }
 
   const slotW = plotW / hist.length;
-  const barW = Math.min(18, Math.max(5, (slotW - 14) / 4));
+  const barW = Math.min(26, Math.max(8, (slotW - 14) / 2));
   const zonasHover = [];
 
   hist.forEach((d, idx) => {
     const centerX = pad.left + slotW * idx + slotW / 2;
     const series = [
-      { val: d.compSeq, color: "#ef4444" },
       { val: d.compMerge, color: "#818cf8" },
-      { val: d.inversiones, color: "#f59e0b" },
-      { val: d.compBin, color: "#10b981" }
+      { val: d.inversiones, color: "#f59e0b" }
     ];
 
     const startX = centerX - (series.length * barW) / 2;
@@ -1350,13 +1345,13 @@ function dibujarGraficaEnVivo() {
       const by = yFromVal(s.val);
       const bh = Math.max(2, pad.top + plotH - by);
       ctx.fillStyle = s.color;
-      ctx.fillRect(bx, by, barW - 1.5, bh);
+      ctx.fillRect(bx, by, barW - 2, bh);
     });
 
     ctx.fillStyle = "#94a3b8";
     ctx.textAlign = "center";
     ctx.font = "10px system-ui, sans-serif";
-    ctx.fillText(d.etiqueta, centerX, h - 14);
+    ctx.fillText(`${d.etiqueta} n=${d.n.toLocaleString("es-MX")}`, centerX, h - 14);
 
     zonasHover.push({ x0: pad.left + slotW * idx, x1: pad.left + slotW * (idx + 1), centerX, dato: d });
   });
@@ -1367,15 +1362,15 @@ function dibujarGraficaEnVivo() {
     const zona = zonasHover.find(z => mx >= z.x0 && mx <= z.x1);
     if (!zona) { tooltip.hidden = true; return; }
     const d = zona.dato;
+    const veces = d.compMerge > 0 ? Math.round(d.inversiones / d.compMerge) : 0;
     tooltip.hidden = false;
-    tooltip.style.left = `${Math.min(zona.centerX + 10, w - 220)}px`;
+    tooltip.style.left = `${Math.min(zona.centerX + 10, w - 240)}px`;
     tooltip.style.top = "16px";
     tooltip.innerHTML = `
-      <strong>${d.accion} (n = ${d.n})</strong><br>
-      <span style="color:#fca5a5">● Secuencial peor caso:</span> ${d.compSeq} comp.<br>
-      <span style="color:#c7d2fe">● Merge Sort:</span> ${d.compMerge} comp. (${d.tiempoMs.toFixed(3)} ms)<br>
-      <span style="color:#fcd34d">● Inversiones (desorden):</span> ${d.inversiones}<br>
-      <span style="color:#6ee7b7">● Búsqueda Binaria:</span> ${d.compBin} comp.
+      <strong>${d.accion} (n = ${d.n.toLocaleString("es-MX")})</strong><br>
+      <span style="color:#c7d2fe">● Merge Sort:</span> ${d.compMerge.toLocaleString("es-MX")} comp. (${d.tiempoMs.toFixed(3)} ms)<br>
+      <span style="color:#fcd34d">● Inversiones:</span> ${d.inversiones.toLocaleString("es-MX")}<br>
+      ${veces > 1 ? `Un ordenamiento simple haría ~${veces.toLocaleString("es-MX")} veces más trabajo.` : ""}
     `;
   };
   canvas.onmouseleave = () => { tooltip.hidden = true; };
