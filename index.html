@@ -283,7 +283,8 @@ tr:hover td{background:rgba(30,41,59,.45)}
   <!-- GRÁFICAS DE ESCALABILIDAD -->
   <div class="charts-grid">
     <div class="panel">
-      <h3>2. Escalabilidad de Comparaciones por Consulta (Escala Logarítmica)</h3>
+            <h3>2. Escalabilidad de Comparaciones por Consulta (Escala Logarítmica)</h3>
+      <p class="nota" style="margin:0 0 10px">Cuántas comparaciones necesita <strong>una sola búsqueda</strong> según el tamaño de la agenda. Cada línea horizontal vale 10 veces más que la anterior. La secuencial crece al mismo ritmo que la agenda, la binaria apenas sube y el hash siempre usa 1.</p>
       <div class="chart-box" id="boxChartComp">
         <canvas id="canvasComparaciones"></canvas>
         <div class="tooltip-chart" id="tipComp" hidden></div>
@@ -297,6 +298,7 @@ tr:hover td{background:rgba(30,41,59,.45)}
 
     <div class="panel">
       <h3>3. Punto de Equilibrio: Costo Acumulado vs. Número de Búsquedas (n = 100,000)</h3>
+      <p class="nota" style="margin:0 0 10px">Tiempo total después de hacer k búsquedas en 100,000 contactos. <strong>Rojo:</strong> sin ordenar, cada búsqueda cuesta mucho. <strong>Morado:</strong> se paga una vez Merge Sort y luego cada búsqueda es casi gratis. Donde se cruzan (<strong>k*</strong>), ordenar ya se pagó solo.</p>
       <div class="chart-box" id="boxChartEq">
         <canvas id="canvasEquilibrio"></canvas>
         <div class="tooltip-chart" id="tipEq" hidden></div>
