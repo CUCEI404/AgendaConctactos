@@ -1393,61 +1393,71 @@ function generarRegistrosSinteticos(n) {
   return arr;
 }
 
+function medirPromedioMs(fn, minMs = 25, minRep = 3) {
+  let rep = 0;
+  const t0 = performance.now();
+  do { fn(); rep++; } while (rep < minRep || performance.now() - t0 < minMs);
+  return (performance.now() - t0) / rep;
+}
+
 function ejecutarBenchmarkCompleto() {
   const tamanos = [100, 1000, 10000, 100000];
+  const NUM_OBJETIVOS = 10;
   const resultados = [];
 
   for (const n of tamanos) {
     const dataset = generarRegistrosSinteticos(n);
-    const objetivo = dataset[Math.floor(n * 0.85)];
-    const claveBuscada = objetivo._clave;
-    const telBuscado = objetivo.telefono;
-
-    const iterSeq = n <= 10000 ? 30 : 10;
-    let compSeq = 0;
-    const tSeq0 = performance.now();
-    for (let r = 0; r < iterSeq; r++) {
-      compSeq = 0;
-      for (let i = 0; i < dataset.length; i++) {
-        compSeq++;
-        if (dataset[i]._clave === claveBuscada) break;
-      }
+    const objetivos = [];
+    for (let j = 0; j < NUM_OBJETIVOS; j++) {
+      objetivos.push(dataset[Math.round(j * (n - 1) / (NUM_OBJETIVOS - 1))]._clave);
     }
-    const tiempoSeqMs = (performance.now() - tSeq0) / iterSeq;
+
+    let compSeqTotal = 0;
+    const buscarSecuencial = () => {
+      compSeqTotal = 0;
+      for (const clave of objetivos) {
+        for (let i = 0; i < dataset.length; i++) {
+          compSeqTotal++;
+          if (dataset[i]._clave === clave) break;
+        }
+      }
+    };
+    const tiempoSeqMs = medirPromedioMs(buscarSecuencial) / NUM_OBJETIVOS;
+    const compSeq = Math.round(compSeqTotal / NUM_OBJETIVOS);
 
     const statsSort = { comp: 0 };
-    const tSort0 = performance.now();
     const ordenado = mergeSort(dataset, statsSort);
-    const tiempoSortMs = performance.now() - tSort0;
+    const tiempoSortMs = medirPromedioMs(() => mergeSort(dataset));
 
-    const iterBin = 500;
-    let compBin = 0;
-    const tBin0 = performance.now();
-    for (let r = 0; r < iterBin; r++) {
-      const st = { comp: 0 };
-      const idx = lowerBound(ordenado, claveBuscada, st);
-      if (idx < ordenado.length && ordenado[idx]._clave === claveBuscada) {
+    let compBinTotal = 0, encontradosBin = 0;
+    const buscarBinaria = () => {
+      compBinTotal = 0; encontradosBin = 0;
+      for (const clave of objetivos) {
+        const st = { comp: 0 };
+        const idx = lowerBound(ordenado, clave, st);
         st.comp++;
+        if (idx < ordenado.length && ordenado[idx]._clave === clave) encontradosBin++;
+        compBinTotal += st.comp;
       }
-      compBin = st.comp;
-    }
-    const tiempoBinMs = (performance.now() - tBin0) / iterBin;
+    };
+    const tiempoBinMs = medirPromedioMs(buscarBinaria) / NUM_OBJETIVOS;
+    const compBin = Math.round(compBinTotal / NUM_OBJETIVOS);
 
-    const tHashBuild0 = performance.now();
-    const mapaHash = new Map();
-    for (let i = 0; i < dataset.length; i++) {
-      mapaHash.set(dataset[i].telefono, dataset[i]);
-    }
-    const tiempoHashBuildMs = performance.now() - tHashBuild0;
+    let mapaHash = null;
+    const construirHash = () => {
+      mapaHash = new Map();
+      for (let i = 0; i < dataset.length; i++) mapaHash.set(dataset[i]._clave, dataset[i]);
+    };
+    const tiempoHashBuildMs = medirPromedioMs(construirHash);
 
-    const iterHash = 1000;
-    const tHashGet0 = performance.now();
-    for (let r = 0; r < iterHash; r++) {
-      mapaHash.get(telBuscado);
-    }
-    const tiempoHashGetMs = (performance.now() - tHashGet0) / iterHash;
+    let encontradosHash = 0;
+    const buscarHash = () => {
+      encontradosHash = 0;
+      for (const clave of objetivos) if (mapaHash.get(clave) !== undefined) encontradosHash++;
+    };
+    const tiempoHashGetMs = medirPromedioMs(buscarHash) / NUM_OBJETIVOS;
 
-    const ahorroPorConsulta = Math.max(tiempoSeqMs - tiempoBinMs, 0.0001);
+    const ahorroPorConsulta = Math.max(tiempoSeqMs - tiempoBinMs, 0.000001);
     const puntoEquilibrioK = Math.ceil(tiempoSortMs / ahorroPorConsulta);
 
     resultados.push({
@@ -1461,10 +1471,10 @@ function ejecutarBenchmarkCompleto() {
       tiempoHashBuildMs,
       tiempoHashGetMs,
       compHash: 1,
-      puntoEquilibrioK
+      puntoEquilibrioK,
+      verificado: encontradosBin === NUM_OBJETIVOS && encontradosHash === NUM_OBJETIVOS
     });
   }
-
   window.MetricasAgenda.resultadosBenchmark = resultados;
   renderizarTablaBenchmark(resultados);
   renderizarResumenEquilibrio(resultados);
