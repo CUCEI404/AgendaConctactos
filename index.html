@@ -757,6 +757,7 @@ function ejecutarBusquedaInstantanea() {
   const t1 = performance.now();
   window.MetricasAgenda.ultimaBusquedaMs = +(t1 - t0).toFixed(4);
   window.MetricasAgenda.comparacionesBusqueda = stats.comp;
+  window.MetricasAgenda.ultimaConsulta = query;
 
   actualizarTelemetriaDOM();
   renderizarLista(resultados, agruparPorLetra);
@@ -1276,8 +1277,10 @@ function actualizarTelemetriaDOM() {
   document.getElementById("statCompOrden").textContent = `${window.MetricasAgenda.comparacionesOrdenamiento.toLocaleString("es-MX")} comparaciones`;
   document.getElementById("statDesordenPct").textContent = `${window.MetricasAgenda.porcentajeDesorden}%`;
   document.getElementById("statInversiones").textContent = `${window.MetricasAgenda.inversionesActuales.toLocaleString("es-MX")} inversiones`;
+  const consulta = window.MetricasAgenda.ultimaConsulta;
   document.getElementById("telemetriaRapida").textContent =
-    `${window.MetricasAgenda.comparacionesBusqueda} comp. · ${window.MetricasAgenda.ultimaBusquedaMs.toFixed(3)} ms`;
+    (consulta ? `Búsqueda "${consulta}": ` : "") +
+    `${window.MetricasAgenda.comparacionesBusqueda.toLocaleString("es-MX")} comp. · ${window.MetricasAgenda.ultimaBusquedaMs.toFixed(3)} ms`;
 }
 
 // ============================================================================
