@@ -232,7 +232,8 @@ tr:hover td{background:rgba(30,41,59,.45)}
       <div class="lotes-bar">
         <button type="button" class="ambar" id="btnDesordenarMetricas">🔀 Desordenar Agenda y Medir</button>
         <button type="button" class="cian" id="btnOrdenarMetricas">📊 Ordenar con Merge Sort y Medir</button>
-        <button type="button" class="primario" id="btnEjecutarBenchmark">Benchmark Lotes (100 – 100,000)</button>
+               <button type="button" class="primario" id="btnEjecutarBenchmark">Benchmark Lotes (100 – 100,000)</button>
+        <span class="nota" id="benchInfo" style="margin:0;align-self:center"></span>
         <button type="button" data-cargar-agenda="500">Cargar 500 a Agenda</button>
         <button type="button" data-cargar-agenda="5000">Cargar 5,000 a Agenda</button>
       </div>
@@ -1716,7 +1717,7 @@ tabMetricas.addEventListener("click", () => {
   vistaMetricas.hidden = false;
   dibujarGraficaEnVivo();
   if (window.MetricasAgenda.resultadosBenchmark.length === 0) {
-    ejecutarBenchmarkCompleto();
+    lanzarBenchmark();
   } else {
     dibujarGraficaComparaciones(window.MetricasAgenda.resultadosBenchmark);
     dibujarGraficaEquilibrio(window.MetricasAgenda.resultadosBenchmark.at(-1));
@@ -1743,7 +1744,22 @@ document.getElementById("btnLimpiarHistorial").addEventListener("click", () => {
   dibujarGraficaEnVivo();
 });
 
-document.getElementById("btnEjecutarBenchmark").addEventListener("click", ejecutarBenchmarkCompleto);
+function lanzarBenchmark() {
+  const btn = document.getElementById("btnEjecutarBenchmark");
+  const info = document.getElementById("benchInfo");
+  btn.disabled = true;
+  btn.textContent = "Midiendo…";
+  info.textContent = "Ejecutando 4 lotes, puede tardar unos segundos…";
+  setTimeout(() => {
+    ejecutarBenchmarkCompleto();
+    btn.disabled = false;
+    btn.textContent = "Benchmark Lotes (100 – 100,000)";
+    info.textContent = `Última medición: ${new Date().toLocaleTimeString("es-MX")} (resultados en las gráficas 2 y 3 y en la tabla)`;
+    mostrarEstado("Benchmark terminado: se actualizaron las gráficas 2 y 3 y la tabla.");
+  }, 50);
+}
+
+document.getElementById("btnEjecutarBenchmark").addEventListener("click", lanzarBenchmark);
 
 document.querySelectorAll("[data-cargar-agenda]").forEach(btn => {
   btn.addEventListener("click", async () => {
