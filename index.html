@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda Algorítmica | Equipo 404</title>
 <style>
-:root{--bg:#020617;--panel:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--ind:#818cf8;--indb:#4f46e5;--amber:#d97706;--green:#059669;--red:#ef4444;--cyan:#06b6d4}
+:root{--bg:#020617;--panel:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--ind:#818cf8;--indb:#4f46e5;--amber:#d97706;--green:#059669;--red:#ef4444;--cyan:#06b6d4;--purp:#7c3aed}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",sans-serif;min-height:100vh}
 header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:20px 24px 12px;border-bottom:1px solid #1e293b;margin-bottom:16px}
@@ -31,6 +31,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .ambar{background:var(--amber)}
 .rojo{background:var(--red)}
 .cian{background:#0891b2}
+.morado{background:var(--purp)}
 .btn-sm{padding:5px 10px;font-size:12px}
 .form-acciones{display:flex;gap:8px}
 #estado{position:fixed;right:20px;bottom:20px;max-width:380px;z-index:50;background:var(--card);color:var(--txt);border:1px solid #334155;border-left:4px solid var(--ind);border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -79,7 +80,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .nota-item{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
 .nota-hecha{text-decoration:line-through;opacity:.55}
 .badge-dias{font-size:11px;color:var(--ind);font-weight:600;white-space:nowrap}
-.cal-leyenda{font-size:11px;color:var(--mut);margin-top:6px}
+.cal-leyenda{display:flex;gap:14px;align-items:center;font-size:11px;color:var(--mut);margin-top:8px}
+.cal-leyenda span{display:inline-flex;align-items:center;gap:5px}
 
 /* Métricas */
 .metricas-wrap{padding:0 24px 32px;display:flex;flex-direction:column;gap:20px}
@@ -99,6 +101,9 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .leyenda span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tooltip-chart{position:absolute;pointer-events:none;background:#0f172a;border:1px solid #475569;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--txt);box-shadow:0 8px 20px rgba(0,0,0,.5);z-index:10;white-space:nowrap}
+.modo-pills{display:inline-flex;background:#0b1220;border:1px solid #334155;border-radius:8px;padding:2px;gap:2px}
+.modo-pills button{background:transparent;color:var(--mut);padding:4px 10px;font-size:11.5px;border-radius:6px}
+.modo-pills button.activo{background:var(--indb);color:#fff}
 .tabla-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
 th,td{padding:10px 12px;border-bottom:1px solid #1e293b}
@@ -176,7 +181,10 @@ tr:hover td{background:rgba(30,41,59,.45)}
         <button type="button" id="calNext" aria-label="Mes siguiente">›</button>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-leyenda">🟣 cumpleaños &nbsp; 🟡 nota o recordatorio</div>
+      <div class="cal-leyenda">
+        <span><i class="dot" style="background:#f472b6;width:7px;height:7px"></i>Cumpleaños</span>
+        <span><i class="dot" style="background:#fbbf24;width:7px;height:7px"></i>Nota o recordatorio</span>
+      </div>
       <div id="calDetalle"></div>
       <div class="busq" style="margin-top:8px">
         <input type="text" id="inNota" maxlength="120" placeholder="Nota o recordatorio para el día elegido...">
@@ -192,8 +200,10 @@ tr:hover td{background:rgba(30,41,59,.45)}
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
         <h2 style="margin:0">Directorio de contactos</h2>
         <div class="fila-btn">
-          <button type="button" class="ambar btn-sm" id="btnDesordenar">🔀 Desordenar</button>
-          <button type="button" class="cian btn-sm" id="btnOrdenar">📊 Ordenar (Merge Sort)</button>
+          <button type="button" class="ambar btn-sm" id="btnDesordenar">Desordenar</button>
+          <button type="button" class="cian btn-sm" id="btnOrdenarMerge">Merge Sort</button>
+          <button type="button" class="morado btn-sm" id="btnOrdenarQuick">Quick Sort</button>
+          <button type="button" class="rojo btn-sm" id="btnOrdenarInsertion">Insertion Sort</button>
         </div>
       </div>
 
@@ -227,15 +237,17 @@ tr:hover td{background:rgba(30,41,59,.45)}
     <div class="metricas-header">
       <div>
         <h2>Laboratorio Empírico de Complejidad Algorítmica</h2>
-        <p class="nota" style="margin:0">Experimenta en vivo desordenando y ordenando tus contactos para observar cómo cambian las comparaciones de <strong>Merge Sort O(n log n)</strong>, <strong>Búsqueda Secuencial O(n)</strong> y <strong>Búsqueda Binaria O(log n)</strong>.</p>
+        <p class="nota" style="margin:0">Desordena tus contactos y ordénalos con <strong>Merge Sort O(n log n)</strong>, <strong>Quick Sort O(n log n)</strong> o <strong>Insertion Sort O(n²)</strong> para comparar sus comparaciones y tiempos reales en la Gráfica 1.</p>
       </div>
       <div class="lotes-bar">
-        <button type="button" class="ambar" id="btnDesordenarMetricas">🔀 Desordenar Agenda y Medir</button>
-        <button type="button" class="cian" id="btnOrdenarMetricas">📊 Ordenar con Merge Sort y Medir</button>
-               <button type="button" class="primario" id="btnEjecutarBenchmark">Benchmark Lotes (100 – 100,000)</button>
+        <button type="button" class="ambar" id="btnDesordenarMetricas">Desordenar Agenda</button>
+        <button type="button" class="cian" id="btnOrdenarMergeMetricas">Merge Sort</button>
+        <button type="button" class="morado" id="btnOrdenarQuickMetricas">Quick Sort</button>
+        <button type="button" class="rojo" id="btnOrdenarInsertionMetricas">Insertion Sort</button>
+        <button type="button" data-cargar-agenda="500">Cargar 500</button>
+        <button type="button" data-cargar-agenda="5000">Cargar 5,000</button>
+        <button type="button" class="primario" id="btnEjecutarBenchmark">Benchmark Lotes (100 – 100,000)</button>
         <span class="nota" id="benchInfo" style="margin:0;align-self:center"></span>
-        <button type="button" data-cargar-agenda="500">Cargar 500 a Agenda</button>
-        <button type="button" data-cargar-agenda="5000">Cargar 5,000 a Agenda</button>
       </div>
     </div>
 
@@ -251,8 +263,8 @@ tr:hover td{background:rgba(30,41,59,.45)}
         <span id="statComp">0 comparaciones</span>
       </div>
       <div class="stat-card">
-        <small>Último Merge Sort (Agenda)</small>
-        <b id="statTiempoOrden">0.00 ms</b>
+        <small id="lblUltimoAlg">Último Ordenamiento</small>
+        <b id="statTiempoOrden">0.000 ms</b>
         <span id="statCompOrden">0 comparaciones</span>
       </div>
       <div class="stat-card">
@@ -263,27 +275,35 @@ tr:hover td{background:rgba(30,41,59,.45)}
     </div>
   </div>
 
-  <!-- GRÁFICA EN VIVO DE LOS CONTACTOS INSERTADOS -->
+  <!-- GRÁFICA 1 EN VIVO DE LOS CONTACTOS INSERTADOS -->
   <div class="panel">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-          <h3 style="margin:0;color:var(--txt)">1. Costo de ordenar tu agenda: Merge Sort vs. ordenamiento simple O(n²)</h3>
-      <button type="button" class="btn-sm" id="btnLimpiarHistorial">Limpiar historial de gráfica</button>
+      <h3 style="margin:0;color:var(--txt)">1. Rendimiento en Vivo al Ordenar tu Agenda: Merge Sort vs. Quick Sort vs. Insertion Sort</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div class="modo-pills" role="group" aria-label="Métrica de gráfica 1">
+          <button type="button" id="btnModoComp" class="activo">Comparaciones</button>
+          <button type="button" id="btnModoTiempo">Tiempo (ms)</button>
+        </div>
+        <button type="button" class="btn-sm" id="btnLimpiarHistorial">Limpiar historial</button>
+      </div>
     </div>
-    <p class="nota" style="margin:0 0 10px">Se agrega un grupo de barras cada vez que <strong>cargas un lote</strong> o <strong>desordenas</strong> la agenda. La barra <strong>morada</strong> son las comparaciones reales que hizo Merge Sort para ordenarla. La <strong>naranja</strong> son las <strong>inversiones</strong>: pares de contactos en orden equivocado, que es lo que tendría que corregir un ordenamiento simple como Bubble o Insertion Sort (O(n²)). Escala logarítmica: cada línea vale 10 veces más.</p>
+    <p class="nota" style="margin:0 0 10px">Cada vez que ordenas la agenda con <strong>Merge Sort</strong>, <strong>Quick Sort</strong> o <strong>Insertion Sort</strong>, se registra la ejecución real junto a las <strong>inversiones previas</strong> que tenía la lista (escala logarítmica para comparaciones).</p>
     <div class="chart-box" id="boxChartVivo">
       <canvas id="canvasVivo"></canvas>
       <div class="tooltip-chart" id="tipVivo" hidden></div>
     </div>
     <div class="leyenda">
-      <span><i class="dot" style="background:#818cf8"></i>Comparaciones de Merge Sort (O(n log n))</span>
-      <span><i class="dot" style="background:#f59e0b"></i>Inversiones: trabajo de un ordenamiento simple (O(n²))</span>
+      <span><i class="dot" style="background:#06b6d4"></i>Merge Sort O(n log n)</span>
+      <span><i class="dot" style="background:#818cf8"></i>Quick Sort O(n log n)</span>
+      <span><i class="dot" style="background:#ef4444"></i>Insertion Sort O(n²)</span>
+      <span id="leyendaInversiones"><i class="dot" style="background:#f59e0b"></i>Inversiones previas (desorden inicial)</span>
     </div>
   </div>
 
   <!-- GRÁFICAS DE ESCALABILIDAD -->
   <div class="charts-grid">
     <div class="panel">
-            <h3>2. Escalabilidad de Comparaciones por Consulta (Escala Logarítmica)</h3>
+      <h3>2. Escalabilidad de Comparaciones por Consulta (Escala Logarítmica)</h3>
       <p class="nota" style="margin:0 0 10px">Cuántas comparaciones necesita <strong>una sola búsqueda</strong> según el tamaño de la agenda. Cada línea horizontal vale 10 veces más que la anterior. La secuencial crece al mismo ritmo que la agenda, la binaria apenas sube y el hash siempre usa 1.</p>
       <div class="chart-box" id="boxChartComp">
         <canvas id="canvasComparaciones"></canvas>
@@ -363,16 +383,20 @@ const S = {
 window.MetricasAgenda = {
   ultimaBusquedaMs: 0,
   comparacionesBusqueda: 0,
+  ultimaConsulta: "",
+  ultimoAlgoritmo: "—",
   ultimoOrdenamientoMs: 0,
   comparacionesOrdenamiento: 0,
   inversionesActuales: 0,
   porcentajeDesorden: 0,
-  historialEjecuciones: [], // Guarda cada experimento de desorden/orden para graficar en vivo
+  modoGraficaVivo: "comparaciones", // "comparaciones" | "tiempo"
+  historialEjecuciones: [],
   resultadosBenchmark: []
 };
 
 const MAX_NODOS_DOM = 100;
-const STORAGE_KEY = "agenda_algoritmica_404_json_v2";
+const MAX_INSERTION_SORT = 20000;
+const STORAGE_KEY = "agenda_algoritmica_404_json_v3";
 
 // ============================================================================
 // UTILIDADES Y ALGORITMOS CORE
@@ -406,7 +430,7 @@ async function copiarDato(texto, etiqueta, boton) {
   }
 }
 
-// Merge Sort O(n log n) con conteo exacto de comparaciones
+// 1. Merge Sort O(n log n) con conteo exacto de comparaciones
 function mergeSort(arr, stats = { comp: 0 }) {
   if (arr.length <= 1) return arr.slice();
   const mid = Math.floor(arr.length / 2);
@@ -426,6 +450,58 @@ function mergeSort(arr, stats = { comp: 0 }) {
   while (i < izq.length) res[k++] = izq[i++];
   while (j < der.length) res[k++] = der[j++];
   return res;
+}
+
+// 2. Quick Sort O(n log n) in situ (pivote central, partición de Hoare)
+function quickSort(arr, stats = { comp: 0 }) {
+  const a = arr.slice();
+  function qs(lo, hi) {
+    if (lo >= hi) return;
+    const pivote = a[(lo + hi) >>> 1]._clave;
+    let i = lo;
+    let j = hi;
+    while (i <= j) {
+      while (a[i]._clave < pivote) {
+        stats.comp++;
+        i++;
+      }
+      stats.comp++;
+      while (a[j]._clave > pivote) {
+        stats.comp++;
+        j--;
+      }
+      stats.comp++;
+      if (i <= j) {
+        [a[i], a[j]] = [a[j], a[i]];
+        i++;
+        j--;
+      }
+    }
+    if (lo < j) qs(lo, j);
+    if (i < hi) qs(i, hi);
+  }
+  if (a.length > 1) qs(0, a.length - 1);
+  return a;
+}
+
+// 3. Insertion Sort O(n²) iterativo (óptimo en arreglos casi ordenados)
+function insertionSort(arr, stats = { comp: 0 }) {
+  const a = arr.slice();
+  for (let i = 1; i < a.length; i++) {
+    const actual = a[i];
+    let j = i - 1;
+    while (j >= 0) {
+      stats.comp++;
+      if (a[j]._clave > actual._clave) {
+        a[j + 1] = a[j];
+        j--;
+      } else {
+        break;
+      }
+    }
+    a[j + 1] = actual;
+  }
+  return a;
 }
 
 // Búsqueda Binaria Lower Bound O(log n)
@@ -454,7 +530,7 @@ function fisherYatesShuffle(arr) {
   return copia;
 }
 
-// Calcula el número de pares invertidos (grado exacto de desorden)
+// Calcula el número de pares invertidos en O(n log n)
 function calcularInversiones(arr) {
   const n = arr.length;
   if (n <= 1) return { inv: 0, pct: 0 };
@@ -517,7 +593,7 @@ function quitarCumpleMap(telefonoLimpio, fechaAnterior) {
 }
 
 // ============================================================================
-// ACCIONES DE DESORDENAR Y ORDENAR EN TIEMPO REAL + REGISTRO PARA GRÁFICA
+// ACCIONES DE DESORDENAR Y ORDENAR EN TIEMPO REAL + REGISTRO PARA GRÁFICA 1
 // ============================================================================
 async function desordenarContactos() {
   if (S.lista.length < 2) {
@@ -533,34 +609,44 @@ async function desordenarContactos() {
   window.MetricasAgenda.inversionesActuales = inv;
   window.MetricasAgenda.porcentajeDesorden = pct;
 
-  // Medimos cuánto costaría ordenar este desorden específico con Merge Sort (sin mutar aún S.lista)
-  const statsPrueba = { comp: 0 };
-  const t0 = performance.now();
-  mergeSort(S.lista, statsPrueba);
-  const msPrueba = +(performance.now() - t0).toFixed(4);
-
-  window.MetricasAgenda.ultimoOrdenamientoMs = msPrueba;
-  window.MetricasAgenda.comparacionesOrdenamiento = statsPrueba.comp;
-
-  registrarPuntoHistorial("Desordenado", S.lista.length, statsPrueba.comp, inv, msPrueba);
-
   await sincronizarArchivoVinculado();
   actualizarTelemetriaDOM();
   ejecutarBusquedaInstantanea();
-  if (!vistaMetricas.hidden) dibujarGraficaEnVivo();
-  mostrarEstado(`Contactos desordenados (${pct}% de desorden, ${inv} inversiones). Listo para medir ordenamiento.`);
+  mostrarEstado(`Contactos desordenados (${pct}% de desorden, ${inv.toLocaleString("es-MX")} inversiones). Elige un algoritmo para ordenar.`);
 }
 
-async function ordenarContactosConMergeSort() {
+async function ejecutarOrdenamiento(tipo) {
   if (S.lista.length === 0) {
     mostrarEstado("No hay contactos para ordenar.", true);
     return;
   }
 
+  if (tipo === "insertion" && S.lista.length > MAX_INSERTION_SORT) {
+    mostrarEstado(`Insertion Sort O(n²) está limitado a ${MAX_INSERTION_SORT.toLocaleString("es-MX")} contactos para evitar bloquear el navegador.`, true);
+    return;
+  }
 
+  const inversionesPrevias = window.MetricasAgenda.inversionesActuales;
+  const desordenPrevioPct = window.MetricasAgenda.porcentajeDesorden;
   const stats = { comp: 0 };
+  let nombreAlg = "Merge Sort";
+  let colorAlg = "#06b6d4";
+  let ordenado = [];
+
   const t0 = performance.now();
-  const ordenado = mergeSort(S.lista, stats);
+  if (tipo === "quick") {
+    nombreAlg = "Quick Sort";
+    colorAlg = "#818cf8";
+    ordenado = quickSort(S.lista, stats);
+  } else if (tipo === "insertion") {
+    nombreAlg = "Insertion Sort";
+    colorAlg = "#ef4444";
+    ordenado = insertionSort(S.lista, stats);
+  } else {
+    nombreAlg = "Merge Sort";
+    colorAlg = "#06b6d4";
+    ordenado = mergeSort(S.lista, stats);
+  }
   const ms = +(performance.now() - t0).toFixed(4);
 
   S.lista = ordenado;
@@ -568,31 +654,33 @@ async function ordenarContactosConMergeSort() {
   S.estaDesordenado = false;
   S.paginaActual = 0;
 
+  window.MetricasAgenda.ultimoAlgoritmo = nombreAlg;
   window.MetricasAgenda.ultimoOrdenamientoMs = ms;
   window.MetricasAgenda.comparacionesOrdenamiento = stats.comp;
   window.MetricasAgenda.inversionesActuales = 0;
   window.MetricasAgenda.porcentajeDesorden = 0;
 
+  registrarPuntoHistorial(nombreAlg, colorAlg, S.lista.length, stats.comp, inversionesPrevias, desordenPrevioPct, ms);
 
   await sincronizarArchivoVinculado();
   actualizarTelemetriaDOM();
   ejecutarBusquedaInstantanea();
   if (!vistaMetricas.hidden) dibujarGraficaEnVivo();
-  mostrarEstado(`Ordenado con Merge Sort en ${ms.toFixed(3)} ms (${stats.comp} comparaciones).`);
+  mostrarEstado(`Ordenado con ${nombreAlg} en ${ms.toFixed(3)} ms (${stats.comp.toLocaleString("es-MX")} comparaciones).`);
 }
 
-function registrarPuntoHistorial(accion, n, compMergeSort, inversiones, tiempoMs) {
+function registrarPuntoHistorial(algoritmo, color, n, comparaciones, inversiones, desordenPct, tiempoMs) {
   const hist = window.MetricasAgenda.historialEjecuciones;
-  const binComp = n > 0 ? Math.max(1, Math.ceil(Math.log2(n))) : 0;
+  const corto = algoritmo.split(" ")[0];
   hist.push({
     id: hist.length + 1,
-    etiqueta: `#${hist.length + 1} (${accion.split(" ")[0]})`,
-    accion,
+    etiqueta: `#${hist.length + 1} (${corto})`,
+    algoritmo,
+    color,
     n,
-    compSeq: n,
-    compMerge: compMergeSort,
+    comparaciones,
     inversiones,
-    compBin: binComp,
+    desordenPct,
     tiempoMs
   });
   if (hist.length > 14) hist.shift();
@@ -648,7 +736,6 @@ async function guardarContacto(datos, telefonoOriginal = "") {
     insertarOrdenado(nuevoObj);
     S.telefonos.add(tel);
     agregarCumpleMap(nuevoObj);
-    // Si la lista estaba ordenada y el nuevo queda al final fuera de orden, marcamos estado real
     const { inv, pct } = calcularInversiones(S.lista);
     S.estaDesordenado = inv > 0;
     window.MetricasAgenda.inversionesActuales = inv;
@@ -726,7 +813,6 @@ function ejecutarBusquedaInstantanea() {
   } else {
     const prefijo = normalizarTexto(query);
     if (S.estaDesordenado) {
-      // Si el usuario eligió desordenar, mostramos el costo real de Búsqueda Secuencial O(n)
       agruparPorLetra = false;
       for (let i = 0; i < S.lista.length; i++) {
         stats.comp++;
@@ -737,7 +823,6 @@ function ejecutarBusquedaInstantanea() {
       badgeOrden.textContent = `Búsqueda Secuencial O(n) ("${query}")`;
       badgeOrden.className = "pill-estado pill-des";
     } else {
-      // Si está ordenado, usamos Búsqueda Binaria Lower Bound O(log n)
       agruparPorLetra = true;
       let idx = lowerBound(S.orden, prefijo, stats);
       while (idx < S.orden.length) {
@@ -1020,7 +1105,7 @@ function pintarDetalleDia(notasMap) {
     const edad = y - Number(c.nacimiento.slice(0, 4));
     const it = document.createElement("div");
     it.className = "cal-item";
-    it.textContent = `🎂 ${c.nombre} cumple ${edad} año${edad === 1 ? "" : "s"}`;
+    it.textContent = `Cumpleaños: ${c.nombre} (${edad} año${edad === 1 ? "" : "s"})`;
     box.appendChild(it);
   });
 
@@ -1038,7 +1123,7 @@ function pintarDetalleDia(notasMap) {
 
     const spanTxt = document.createElement("span");
     spanTxt.className = n.hecha ? "nota-hecha" : "";
-    spanTxt.textContent = (n.hecha ? "☑️ " : "📝 ") + n.texto;
+    spanTxt.textContent = n.texto;
     cont.append(btnCheck, spanTxt);
 
     const btnDel = document.createElement("button");
@@ -1075,12 +1160,12 @@ function pintarProximosEventos(notasMap) {
     const cumples = cumplesDelDia(y, m, d);
     cumples.slice(0, 3).forEach(c => {
       const edad = y - Number(c.nacimiento.slice(0, 4));
-      items.push({ txt: `🎂 ${c.nombre} cumple ${edad} año${edad === 1 ? "" : "s"}`, badge: textoContadorDias(i), hecha: false });
+      items.push({ txt: `Cumpleaños: ${c.nombre} (${edad} año${edad === 1 ? "" : "s"})`, badge: textoContadorDias(i), hecha: false });
     });
 
     (notasMap.get(f) || []).forEach(n => {
       items.push({
-        txt: (n.hecha ? "☑️ " : "📝 ") + n.texto,
+        txt: n.texto,
         badge: n.hecha ? "Completada" : textoContadorDias(i),
         hecha: n.hecha
       });
@@ -1225,10 +1310,7 @@ function cargarDesdeJson(contenidoRaw) {
     }
   }
 
-  const t0 = performance.now();
-  const statsOrden = { comp: 0 };
-  const ordenado = mergeSort(nuevosContactos, statsOrden);
-  const t1 = performance.now();
+  const ordenado = mergeSort(nuevosContactos, { comp: 0 });
 
   S.lista = nuevosContactos;
   S.orden = ordenado;
@@ -1241,12 +1323,6 @@ function cargarDesdeJson(contenidoRaw) {
   S.estaDesordenado = inv > 0;
   window.MetricasAgenda.inversionesActuales = inv;
   window.MetricasAgenda.porcentajeDesorden = pct;
-  window.MetricasAgenda.ultimoOrdenamientoMs = +(t1 - t0).toFixed(4);
-  window.MetricasAgenda.comparacionesOrdenamiento = statsOrden.comp;
-
-  if (nuevosContactos.length > 0) {
-    registrarPuntoHistorial(S.estaDesordenado ? "Carga JSON" : "Ordenado JSON", nuevosContactos.length, statsOrden.comp, inv, +(t1 - t0).toFixed(4));
-  }
 
   guardarRespaldoLocal();
   actualizarTelemetriaDOM();
@@ -1273,7 +1349,10 @@ function actualizarTelemetriaDOM() {
     : "Ordenado A–Z";
   document.getElementById("statComp").textContent = `${window.MetricasAgenda.comparacionesBusqueda.toLocaleString("es-MX")} comparaciones`;
   document.getElementById("statTiempoBusq").textContent = `${window.MetricasAgenda.ultimaBusquedaMs.toFixed(3)} ms`;
-  document.getElementById("statTiempoOrden").textContent = `${window.MetricasAgenda.ultimoOrdenamientoMs.toFixed(2)} ms`;
+  document.getElementById("lblUltimoAlg").textContent = window.MetricasAgenda.ultimoAlgoritmo === "—"
+    ? "Último Ordenamiento"
+    : `Último: ${window.MetricasAgenda.ultimoAlgoritmo}`;
+  document.getElementById("statTiempoOrden").textContent = `${window.MetricasAgenda.ultimoOrdenamientoMs.toFixed(3)} ms`;
   document.getElementById("statCompOrden").textContent = `${window.MetricasAgenda.comparacionesOrdenamiento.toLocaleString("es-MX")} comparaciones`;
   document.getElementById("statDesordenPct").textContent = `${window.MetricasAgenda.porcentajeDesorden}%`;
   document.getElementById("statInversiones").textContent = `${window.MetricasAgenda.inversionesActuales.toLocaleString("es-MX")} inversiones`;
@@ -1281,10 +1360,14 @@ function actualizarTelemetriaDOM() {
   document.getElementById("telemetriaRapida").textContent =
     (consulta ? `Búsqueda "${consulta}": ` : "") +
     `${window.MetricasAgenda.comparacionesBusqueda.toLocaleString("es-MX")} comp. · ${window.MetricasAgenda.ultimaBusquedaMs.toFixed(3)} ms`;
+
+  const deshabilitarIns = S.lista.length > MAX_INSERTION_SORT;
+  document.getElementById("btnOrdenarInsertion").disabled = deshabilitarIns;
+  document.getElementById("btnOrdenarInsertionMetricas").disabled = deshabilitarIns;
 }
 
 // ============================================================================
-// GRÁFICA 1 EN VIVO: CAMBIA CON CADA DESORDENAMIENTO / ORDENAMIENTO REAL
+// GRÁFICA 1 EN VIVO: MERGE SORT, QUICK SORT E INSERTION SORT EN LA AGENDA
 // ============================================================================
 function prepararCanvasHiDPI(canvas) {
   const dpr = window.devicePixelRatio || 1;
@@ -1300,9 +1383,12 @@ function dibujarGraficaEnVivo() {
   const canvas = document.getElementById("canvasVivo");
   const tooltip = document.getElementById("tipVivo");
   const hist = window.MetricasAgenda.historialEjecuciones;
+  const esTiempo = window.MetricasAgenda.modoGraficaVivo === "tiempo";
+
+  document.getElementById("leyendaInversiones").hidden = esTiempo;
 
   const { ctx, w, h } = prepararCanvasHiDPI(canvas);
-  const pad = { top: 24, right: 24, bottom: 42, left: 70 };
+  const pad = { top: 26, right: 24, bottom: 42, left: 70 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
@@ -1312,47 +1398,78 @@ function dibujarGraficaEnVivo() {
     ctx.fillStyle = "#94a3b8";
     ctx.font = "13px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Pulsa 'Desordenar Agenda y Medir' o carga un lote para ver la gráfica.", w / 2, h / 2);
+    ctx.fillText("Desordena la agenda y ordénala con Merge Sort, Quick Sort o Insertion Sort para graficar.", w / 2, h / 2);
     return;
   }
 
-  const maxVal = Math.max(10, ...hist.map(d => Math.max(d.compMerge, d.inversiones)));
-  const expMax = Math.ceil(Math.log10(maxVal));
-  const yFromVal = v => pad.top + plotH - (Math.log10(Math.max(v, 1)) / expMax) * plotH;
-
+  let yFromVal;
   ctx.strokeStyle = "#1e293b";
   ctx.fillStyle = "#94a3b8";
   ctx.font = "11px system-ui, sans-serif";
   ctx.textAlign = "right";
-  for (let e = 0; e <= expMax; e++) {
-    const val = 10 ** e;
-    const y = yFromVal(val);
-    ctx.beginPath();
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(w - pad.right, y);
-    ctx.stroke();
-    ctx.fillText(val.toLocaleString("es-MX"), pad.left - 8, y + 4);
+
+  if (esTiempo) {
+    const rawMax = Math.max(...hist.map(d => d.tiempoMs), 0.05);
+    const maxVal = rawMax * 1.18;
+    yFromVal = v => pad.top + plotH - (v / maxVal) * plotH;
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxVal / 4) * i;
+      const y = yFromVal(val);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      ctx.fillText(`${val.toFixed(2)} ms`, pad.left - 8, y + 4);
+    }
+  } else {
+    const maxVal = Math.max(10, ...hist.map(d => Math.max(d.comparaciones, d.inversiones)));
+    const expMax = Math.ceil(Math.log10(maxVal));
+    yFromVal = v => pad.top + plotH - (Math.log10(Math.max(v, 1)) / expMax) * plotH;
+    for (let e = 0; e <= expMax; e++) {
+      const val = 10 ** e;
+      const y = yFromVal(val);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      ctx.fillText(val.toLocaleString("es-MX"), pad.left - 8, y + 4);
+    }
   }
 
   const slotW = plotW / hist.length;
-  const barW = Math.min(26, Math.max(8, (slotW - 14) / 2));
   const zonasHover = [];
 
   hist.forEach((d, idx) => {
     const centerX = pad.left + slotW * idx + slotW / 2;
-    const series = [
-      { val: d.compMerge, color: "#818cf8" },
-      { val: d.inversiones, color: "#f59e0b" }
-    ];
 
-    const startX = centerX - (series.length * barW) / 2;
-    series.forEach((s, si) => {
-      const bx = startX + si * barW;
-      const by = yFromVal(s.val);
-      const bh = Math.max(2, pad.top + plotH - by);
-      ctx.fillStyle = s.color;
-      ctx.fillRect(bx, by, barW - 2, bh);
-    });
+    if (esTiempo) {
+      const barW = Math.min(34, Math.max(12, slotW * 0.45));
+      const bx = centerX - barW / 2;
+      const by = yFromVal(d.tiempoMs);
+      const bh = Math.max(3, pad.top + plotH - by);
+
+      ctx.fillStyle = d.color;
+      ctx.fillRect(bx, by, barW, bh);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${d.tiempoMs.toFixed(2)} ms`, centerX, Math.max(14, by - 5));
+    } else {
+      const barW = Math.min(26, Math.max(8, (slotW - 14) / 2));
+      const series = [
+        { val: d.comparaciones, color: d.color },
+        { val: d.inversiones, color: "#f59e0b" }
+      ];
+      const startX = centerX - (series.length * barW) / 2;
+      series.forEach((s, si) => {
+        const bx = startX + si * barW;
+        const by = yFromVal(s.val);
+        const bh = Math.max(2, pad.top + plotH - by);
+        ctx.fillStyle = s.color;
+        ctx.fillRect(bx, by, barW - 2, bh);
+      });
+    }
 
     ctx.fillStyle = "#94a3b8";
     ctx.textAlign = "center";
@@ -1368,15 +1485,14 @@ function dibujarGraficaEnVivo() {
     const zona = zonasHover.find(z => mx >= z.x0 && mx <= z.x1);
     if (!zona) { tooltip.hidden = true; return; }
     const d = zona.dato;
-    const veces = d.compMerge > 0 ? Math.round(d.inversiones / d.compMerge) : 0;
     tooltip.hidden = false;
-    tooltip.style.left = `${Math.min(zona.centerX + 10, w - 240)}px`;
+    tooltip.style.left = `${Math.min(zona.centerX + 10, w - 245)}px`;
     tooltip.style.top = "16px";
     tooltip.innerHTML = `
-      <strong>${d.accion} (n = ${d.n.toLocaleString("es-MX")})</strong><br>
-      <span style="color:#c7d2fe">● Merge Sort:</span> ${d.compMerge.toLocaleString("es-MX")} comp. (${d.tiempoMs.toFixed(3)} ms)<br>
-      <span style="color:#fcd34d">● Inversiones:</span> ${d.inversiones.toLocaleString("es-MX")}<br>
-      ${veces > 1 ? `Un ordenamiento simple haría ~${veces.toLocaleString("es-MX")} veces más trabajo.` : ""}
+      <strong style="color:${d.color}">${d.algoritmo}</strong> (n = ${d.n.toLocaleString("es-MX")})<br>
+      Comparaciones: <strong>${d.comparaciones.toLocaleString("es-MX")}</strong><br>
+      Tiempo real: <strong>${d.tiempoMs.toFixed(3)} ms</strong><br>
+      Desorden previo: <strong>${d.desordenPct}%</strong> (${d.inversiones.toLocaleString("es-MX")} inv.)
     `;
   };
   canvas.onmouseleave = () => { tooltip.hidden = true; };
@@ -1487,6 +1603,7 @@ function ejecutarBenchmarkCompleto() {
       verificado: encontradosBin === NUM_OBJETIVOS && encontradosHash === NUM_OBJETIVOS
     });
   }
+
   window.MetricasAgenda.resultadosBenchmark = resultados;
   renderizarTablaBenchmark(resultados);
   renderizarResumenEquilibrio(resultados);
@@ -1498,11 +1615,12 @@ function renderizarTablaBenchmark(resultados) {
   const tbody = document.getElementById("tbodyResultados");
   tbody.innerHTML = resultados.map(r => `
     <tr>
-            <td><strong>${r.n.toLocaleString("es-MX")}</strong><br><small style="color:var(--mut)">${r.verificado ? "✓ resultados verificados" : "✗ resultados distintos"}</small></td>
+      <td><strong>${r.n.toLocaleString("es-MX")}</strong><br><small style="color:var(--mut)">${r.verificado ? "✓ resultados verificados" : "✗ resultados distintos"}</small></td>
       <td>${r.tiempoSeqMs.toFixed(4)} ms <br><small style="color:var(--mut)">${r.compSeq.toLocaleString("es-MX")} comp. (promedio)</small></td>
       <td>${r.tiempoSortMs.toFixed(3)} ms <br><small style="color:var(--mut)">${r.compSort.toLocaleString("es-MX")} comp.</small></td>
       <td>${r.tiempoBinMs.toFixed(5)} ms <br><small style="color:var(--mut)">${r.compBin} comp. (promedio)</small></td>
       <td>Build: ${r.tiempoHashBuildMs.toFixed(3)} ms <br><small style="color:var(--mut)">Get: ${r.tiempoHashGetMs.toFixed(5)} ms (1 op)</small></td>
+      <td><strong style="color:var(--amber)">${r.puntoEquilibrioK.toLocaleString("es-MX")} búsquedas</strong></td>
     </tr>
   `).join("");
 }
@@ -1690,7 +1808,7 @@ function dibujarGraficaEquilibrio(dato100k) {
       <strong>Tras k = ${kHover} búsquedas</strong><br>
       <span style="color:#fca5a5">● Secuencial acum.:</span> ${tSeq.toFixed(2)} ms<br>
       <span style="color:#c7d2fe">● Sort + Binaria:</span> ${tDyV.toFixed(2)} ms<br>
-      <span style="color:#fcd34d">${tDyV < tSeq ? "✓ Divide y Vencerás ya gana" : "⏳ Amortizando Merge Sort"}</span>
+      <span style="color:#fcd34d">${tDyV < tSeq ? "✓ Divide y Vencerás ya gana" : "Amortizando Merge Sort"}</span>
     `;
   };
   canvas.onmouseleave = () => { tooltip.hidden = true; };
@@ -1735,11 +1853,33 @@ window.addEventListener("resize", () => {
   }
 });
 
-// Botones de Desordenar y Ordenar en ambas pestañas
+// Botones de Desordenar y Ordenar (Merge, Quick, Insertion) en ambas vistas
 document.getElementById("btnDesordenar").addEventListener("click", desordenarContactos);
-document.getElementById("btnOrdenar").addEventListener("click", ordenarContactosConMergeSort);
+document.getElementById("btnOrdenarMerge").addEventListener("click", () => ejecutarOrdenamiento("merge"));
+document.getElementById("btnOrdenarQuick").addEventListener("click", () => ejecutarOrdenamiento("quick"));
+document.getElementById("btnOrdenarInsertion").addEventListener("click", () => ejecutarOrdenamiento("insertion"));
+
 document.getElementById("btnDesordenarMetricas").addEventListener("click", desordenarContactos);
-document.getElementById("btnOrdenarMetricas").addEventListener("click", ordenarContactosConMergeSort);
+document.getElementById("btnOrdenarMergeMetricas").addEventListener("click", () => ejecutarOrdenamiento("merge"));
+document.getElementById("btnOrdenarQuickMetricas").addEventListener("click", () => ejecutarOrdenamiento("quick"));
+document.getElementById("btnOrdenarInsertionMetricas").addEventListener("click", () => ejecutarOrdenamiento("insertion"));
+
+// Selector Comparaciones / Tiempo en Gráfica 1
+const btnModoComp = document.getElementById("btnModoComp");
+const btnModoTiempo = document.getElementById("btnModoTiempo");
+btnModoComp.addEventListener("click", () => {
+  window.MetricasAgenda.modoGraficaVivo = "comparaciones";
+  btnModoComp.classList.add("activo");
+  btnModoTiempo.classList.remove("activo");
+  dibujarGraficaEnVivo();
+});
+btnModoTiempo.addEventListener("click", () => {
+  window.MetricasAgenda.modoGraficaVivo = "tiempo";
+  btnModoTiempo.classList.add("activo");
+  btnModoComp.classList.remove("activo");
+  dibujarGraficaEnVivo();
+});
+
 document.getElementById("btnLimpiarHistorial").addEventListener("click", () => {
   window.MetricasAgenda.historialEjecuciones = [];
   dibujarGraficaEnVivo();
@@ -1766,8 +1906,6 @@ document.querySelectorAll("[data-cargar-agenda]").forEach(btn => {
   btn.addEventListener("click", async () => {
     const cantidad = Number(btn.dataset.cargarAgenda);
     const lotes = generarRegistrosSinteticos(cantidad);
-    const t0 = performance.now();
-    const stats = { comp: 0 };
     const setTel = new Set();
     const mapCumple = new Map();
     const unicos = [];
@@ -1784,8 +1922,8 @@ document.querySelectorAll("[data-cargar-agenda]").forEach(btn => {
     }
 
     S.lista = unicos;
-    S.orden = mergeSort(unicos, stats);
-    S.estaDesordenado = true; // Llegan en el orden pseudoaleatorio generado
+    S.orden = mergeSort(unicos, { comp: 0 });
+    S.estaDesordenado = true;
     S.telefonos = setTel;
     S.cumpleanos = mapCumple;
     S.paginaActual = 0;
@@ -1793,17 +1931,12 @@ document.querySelectorAll("[data-cargar-agenda]").forEach(btn => {
     const { inv, pct } = calcularInversiones(S.lista);
     window.MetricasAgenda.inversionesActuales = inv;
     window.MetricasAgenda.porcentajeDesorden = pct;
-    window.MetricasAgenda.ultimoOrdenamientoMs = +(performance.now() - t0).toFixed(4);
-    window.MetricasAgenda.comparacionesOrdenamiento = stats.comp;
-
-    registrarPuntoHistorial("Lote Generado", cantidad, stats.comp, inv, window.MetricasAgenda.ultimoOrdenamientoMs);
 
     await sincronizarArchivoVinculado();
     actualizarTelemetriaDOM();
     ejecutarBusquedaInstantanea();
     pintarCalendario();
-    dibujarGraficaEnVivo();
-    mostrarEstado(`Se cargaron ${cantidad.toLocaleString("es-MX")} contactos en la agenda (listos para ordenar/desordenar).`);
+    mostrarEstado(`Se cargaron ${cantidad.toLocaleString("es-MX")} contactos (${pct}% desorden). Ahora ordénalos con Merge, Quick o Insertion Sort.`);
   });
 });
 
